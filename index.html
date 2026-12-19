@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Lily Abroad</title>
+  <title>Travel recap
+  </title>
   <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
@@ -13,14 +14,18 @@
     <button id="topEditBtn" class="top-edit-button">Edit</button>
     <nav>
       <ul class="nav-list">
-        <li><a href="#home" class="tab-link active" data-tab="home">Home</a></li>
-        <li><a href="#map" class="tab-link" data-tab="map">Map</a></li>
-        <li><a href="#postcards" class="tab-link" data-tab="postcards">Postcards</a></li>
+        <li><a href="#home" class="tab-link" data-tab="home">Home</a></li>
+        <li><a href="#map" class="tab-link active" data-tab="map">Map</a></li>
+        <li><a href="#barcelona" class="tab-link" data-tab="barcelona">Barcelona</a></li>
+        <li><a href="#athens" class="tab-link" data-tab="athens">Athens</a></li>
+        <li><a href="#more" class="tab-link" data-tab="more">More</a></li>
       </ul>
       <select id="mobileNav" class="mobile-nav" aria-label="Navigate tabs">
         <option value="home">Home</option>
         <option value="map">Map</option>
-        <option value="postcards">Postcards</option>
+        <option value="barcelona">Barcelona</option>
+        <option value="athens">Athens</option>
+        <option value="more">More</option>
       </select>
     </nav>
     <div id="editMenu" class="edit-menu" style="display:none;">
@@ -57,7 +62,7 @@
           <div class="world-clock-date" data-role="date">Loading date...</div>
           <div class="world-clock-weather" data-role="weather" aria-live="polite">Loading weather...</div>
         </article>
-        <article class="world-clock" data-timezone="Europe/Madrid" data-latitude="41.3851" data-longitude="2.1734">
+        <article class="world-clock city-clock-link" data-timezone="Europe/Madrid" data-latitude="41.3851" data-longitude="2.1734" data-tab-target="barcelona" role="link" tabindex="0" aria-label="Open the Barcelona page">
           <h3 class="world-clock-city">Barcelona</h3>
           <div class="clock-icon" aria-hidden="true">
             <span class="clock-face"></span>
@@ -69,7 +74,7 @@
           <div class="world-clock-date" data-role="date">Loading date...</div>
           <div class="world-clock-weather" data-role="weather" aria-live="polite">Loading weather...</div>
         </article>
-        <article class="world-clock" data-timezone="Europe/Athens" data-latitude="37.9838" data-longitude="23.7275">
+        <article class="world-clock city-clock-link" data-timezone="Europe/Athens" data-latitude="37.9838" data-longitude="23.7275" data-tab-target="athens" role="link" tabindex="0" aria-label="Open the Athens page">
           <h3 class="world-clock-city">Athens</h3>
           <div class="clock-icon" aria-hidden="true">
             <span class="clock-face"></span>
@@ -98,12 +103,181 @@
           <input id="progressSlider" type="range" min="0" max="100" value="0">
         </div>
       </div>
-      <div style="text-align:center;margin-top:10px;">
-        <button id="backupBtn" style="background:transparent;border:1px solid var(--text-light);color:var(--text-light);padding:8px 12px;border-radius:6px;margin-left:8px">Backup</button>
-        <button id="restoreBtn" style="background:transparent;border:1px solid var(--text-light);color:var(--text-light);padding:8px 12px;border-radius:6px;margin-left:8px">Restore</button>
-      </div>
       <!-- Timeline below the map -->
       <div id="timeline" class="timeline" aria-label="travel timeline"></div>
+    </section>
+
+    <section id="barcelona" class="tab-panel city-page">
+      <div class="city-page-hero city-page-hero-barcelona">
+        <div class="city-page-overlay"></div>
+        <div class="city-page-title">
+          <span>Spain</span>
+          <h2>Barcelona</h2>
+        </div>
+        <div class="city-page-live" data-timezone="Europe/Madrid" data-latitude="41.3851" data-longitude="2.1734" aria-label="Current time and weather in Barcelona">
+          <div class="city-page-live-time" data-role="time">--:-- --</div>
+          <div class="city-page-live-weather" data-role="weather" aria-live="polite">Loading weather...</div>
+        </div>
+      </div>
+      <div class="city-page-content">
+        <p class="city-page-kicker">My semester in Barcelona</p>
+        <h3>What’s coming up and what I’m doing</h3>
+        <p class="city-page-intro">A living journal of housing, classes, everyday life, and adventures around Barcelona.</p>
+        <div class="city-journal-grid">
+          <section class="city-journal-card city-journal-wide">
+            <div class="city-section-heading"><span>01</span><h4>Coming Up</h4></div>
+            <div id="barcelonaUpcoming" class="city-upcoming-list" data-airport-code="BCN"></div>
+          </section>
+          <section class="city-journal-card city-journal-wide">
+            <div class="city-section-heading"><span>02</span><h4>Where I’m Living</h4></div>
+            <div class="housing-heading">
+              <div><h5>Aparto Pallars</h5><p>My Select Plus residence in Barcelona’s Poblenou neighborhood.</p></div>
+            </div>
+            <div class="housing-facts" aria-label="Aparto Pallars housing facts">
+              <div class="housing-fact"><strong>My space</strong><span>Single room with a private bathroom</span></div>
+              <div class="housing-fact"><strong>Shared with others</strong><span>Equipped kitchen and common spaces</span></div>
+              <div class="housing-fact"><strong>Getting around</strong><span>Near the L4 Maresme | Fòrum metro stop</span></div>
+              <div class="housing-fact"><strong>Trip to class</strong><span>Less than 35 minutes by public transportation</span></div>
+              <div class="housing-fact"><strong>Already included</strong><span>Bedding and towels</span></div>
+              <div class="housing-fact"><strong>Laundry</strong><span>Washer and dryer facilities are located on-site</span></div>
+            </div>
+            <p class="housing-neighborhood-note"><strong>Neighborhood fun fact:</strong> Poblenou mixes former industrial buildings with startups, restaurants, and modern apartments—and it’s close to the beach.</p>
+            <div class="housing-gallery">
+              <figure class="housing-photo housing-photo-wide">
+                <img src="assets/barcelona/aparto-pallars-overview.webp" alt="Aparto Pallars studio with a bed, desk, storage, and large window" loading="lazy">
+                <figcaption>Bedroom overview</figcaption>
+              </figure>
+              <figure class="housing-photo">
+                <img src="assets/barcelona/aparto-pallars-bedroom.webp" alt="Aparto Pallars bedroom with a desk beside the bed and a large window" loading="lazy">
+                <figcaption>Bedroom and study space</figcaption>
+              </figure>
+              <figure class="housing-photo">
+                <img src="assets/barcelona/aparto-pallars-bathroom.webp" alt="Aparto Pallars bathroom with a glass shower, sink, and mirrored cabinet" loading="lazy">
+                <figcaption>Private bathroom</figcaption>
+              </figure>
+            </div>
+          </section>
+          <section class="city-journal-card city-journal-wide">
+            <div class="city-section-heading"><span>03</span><h4>What I’m Learning</h4></div>
+            <div class="course-list">
+              <article class="course-card">
+                <div class="course-time">MON / TUE / THU · 9:30 AM–12:00 PM</div>
+                <h5>Photojournalism</h5>
+                <p>My mornings are focused on how photographs tell stories and shape the way people understand major events. I’ll be learning how to look beyond what is immediately visible in an image, studying photographers such as Robert Capa and Dorothea Lange, and creating a photo story about a person, place, or event in my Barcelona neighborhood. The course also connects photography to Spain’s history and includes a site visit in the city.</p>
+              </article>
+              <article class="course-card">
+                <div class="course-time">MON / TUE / THU · 12:30–3:00 PM</div>
+                <h5>Branding and Cultural Icons: The Case of Barcelona</h5>
+                <p>In the afternoons, Barcelona itself becomes the classroom. I’ll explore how architecture, food, sports, public spaces, festivals, and the 1992 Olympics helped create the city’s international identity. Some sessions take us into the city to observe these ideas in real life, including a visit to the Barcelona History Museum and discussions about local icons such as FC Barcelona and Palo Alto Market.</p>
+              </article>
+            </div>
+          </section>
+          <section class="city-journal-card city-journal-wide">
+            <div class="city-section-heading"><span>04</span><h4>City Adventures</h4></div>
+            <div class="city-gallery" data-city-gallery="barcelona">
+              <div class="city-photo-placeholder">Adventure photos coming soon</div>
+              <div class="city-photo-placeholder">Food and favorites coming soon</div>
+              <div class="city-photo-placeholder">Weekend memories coming soon</div>
+            </div>
+          </section>
+          <section class="city-journal-card city-journal-wide">
+            <div class="city-section-heading"><span>05</span><h4>Recent Updates</h4></div>
+            <div class="city-empty-state">New journal entries will appear here with the latest update first.</div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="athens" class="tab-panel city-page">
+      <div class="city-page-hero city-page-hero-athens">
+        <div class="city-page-overlay"></div>
+        <div class="city-page-title">
+          <span>Greece</span>
+          <h2>Athens</h2>
+        </div>
+        <div class="city-page-live" data-timezone="Europe/Athens" data-latitude="37.9838" data-longitude="23.7275" aria-label="Current time and weather in Athens">
+          <div class="city-page-live-time" data-role="time">--:-- --</div>
+          <div class="city-page-live-weather" data-role="weather" aria-live="polite">Loading weather...</div>
+        </div>
+      </div>
+      <div class="city-page-content">
+        <p class="city-page-kicker">My semester in Athens</p>
+        <h3>What’s coming up and what I’m doing</h3>
+        <p class="city-page-intro">A living journal of housing, classes, everyday life, and adventures around Athens.</p>
+        <div class="city-journal-grid">
+          <section class="city-journal-card city-journal-wide">
+            <div class="city-section-heading"><span>01</span><h4>Coming Up</h4></div>
+            <div id="athensUpcoming" class="city-upcoming-list" data-airport-code="ATH"></div>
+          </section>
+          <section class="city-journal-card">
+            <div class="city-section-heading"><span>02</span><h4>Where I’m Living</h4></div>
+            <div class="city-photo-placeholder">Housing photos coming soon</div>
+            <p>My home, neighborhood, and everyday routines in Athens.</p>
+          </section>
+          <section class="city-journal-card">
+            <div class="city-section-heading"><span>03</span><h4>What I’m Doing</h4></div>
+            <div class="city-empty-state">Classes, activities, favorite places, and current plans will live here.</div>
+          </section>
+          <section class="city-journal-card city-journal-wide">
+            <div class="city-section-heading"><span>04</span><h4>City Adventures</h4></div>
+            <div class="city-gallery" data-city-gallery="athens">
+              <div class="city-photo-placeholder">Adventure photos coming soon</div>
+              <div class="city-photo-placeholder">Food and favorites coming soon</div>
+              <div class="city-photo-placeholder">Weekend memories coming soon</div>
+            </div>
+          </section>
+          <section class="city-journal-card city-journal-wide">
+            <div class="city-section-heading"><span>05</span><h4>Recent Updates</h4></div>
+            <div class="city-empty-state">New journal entries will appear here with the latest update first.</div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="more" class="tab-panel more-page">
+      <div class="more-page-heading">
+        <p class="city-page-kicker">Beyond the classroom</p>
+        <h2>More from abroad</h2>
+        <p>Favorite meals, coffee stops, and trips along the way.</p>
+      </div>
+      <nav class="more-subnav" aria-label="More page sections">
+        <button type="button" class="more-subnav-button active" data-more-section="food">Food</button>
+        <button type="button" class="more-subnav-button" data-more-section="coffee">Coffee</button>
+        <button type="button" class="more-subnav-button" data-more-section="trips">Trips</button>
+      </nav>
+
+      <section id="more-food" class="more-subpage active" data-more-panel="food">
+        <div class="more-subpage-intro">
+          <span>01</span><div><h3>Food</h3><p>Meals, markets, local dishes, and the places I’ll want to remember.</p></div>
+        </div>
+        <div class="more-entry-grid">
+          <article class="more-entry-placeholder">First favorite meal coming soon</article>
+          <article class="more-entry-placeholder">Market finds coming soon</article>
+          <article class="more-entry-placeholder">Local dishes coming soon</article>
+        </div>
+      </section>
+
+      <section id="more-coffee" class="more-subpage" data-more-panel="coffee">
+        <div class="more-subpage-intro">
+          <span>02</span><div><h3>Coffee</h3><p>Cafés, study spots, pastries, and favorite neighborhood corners.</p></div>
+        </div>
+        <div class="more-entry-grid">
+          <article class="more-entry-placeholder">Favorite café coming soon</article>
+          <article class="more-entry-placeholder">Best study spot coming soon</article>
+          <article class="more-entry-placeholder">Coffee and pastry finds coming soon</article>
+        </div>
+      </section>
+
+      <section id="more-trips" class="more-subpage" data-more-panel="trips">
+        <div class="more-subpage-intro">
+          <span>03</span><div><h3>Trips</h3><p>Weekend destinations, day trips, routes, and favorite memories outside my home cities.</p></div>
+        </div>
+        <div class="more-entry-grid">
+          <article class="more-entry-placeholder">First day trip coming soon</article>
+          <article class="more-entry-placeholder">Weekend adventure coming soon</article>
+          <article class="more-entry-placeholder">Travel photo journal coming soon</article>
+        </div>
+      </section>
     </section>
 
     <section id="postcards" class="tab-panel">
@@ -144,9 +318,9 @@
       <div class="editor">
         <h2>Edit Travel Path / Saved Travel Paths</h2>
         <div style="margin-bottom:12px;display:flex;gap:8px;align-items:center;">
-          <button id="publishBtn" style="background:var(--brown-1);color:var(--text-light);border:none;padding:8px 12px;border-radius:6px">Publish</button>
-          <button id="serverSettings" style="background:transparent;border:1px solid var(--brown-2);color:var(--text-light);padding:6px 8px;border-radius:6px">Server...</button>
-          <div id="serverInfo" style="margin-left:8px;font-size:13px;opacity:0.9"></div>
+          <button id="downloadFlightsBtn" type="button" style="background:var(--brown-1);color:var(--text-light);border:none;padding:8px 12px;border-radius:6px">Download flights.json</button>
+          <button id="uploadFlightsBtn" type="button" style="background:var(--brown-2);border:1px solid var(--brown-2);color:#fff;padding:8px 12px;border-radius:6px">Upload flights.json</button>
+          <input id="uploadFlightsInput" type="file" accept="application/json,.json" hidden>
         </div>
         <form id="flightForm">
           <label>From Airport Code:
@@ -171,6 +345,7 @@
             </select>
           </label>
           <label>Date: <input name="date" type="date"></label>
+          <label>Departure Time (optional): <input name="time" type="time"></label>
           <label>End Date (optional): <input name="endDate" type="date"></label>
           <label>From Lat,Lon: <input name="fromCoords" placeholder="lat,lon" required></label>
           <label>To Lat,Lon: <input name="toCoords" placeholder="lat,lon" required></label>

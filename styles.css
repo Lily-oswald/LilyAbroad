@@ -5,9 +5,9 @@
 }
 *{box-sizing:border-box}
 body,html{height:100%;margin:0;font-family:Montserrat,system-ui,Arial}
-.site-header{background:linear-gradient(90deg,var(--brown-1),var(--brown-2));color:var(--text-light);padding:12px 24px;position:relative;z-index:2000}
+.site-header{background:linear-gradient(90deg,var(--brown-1),var(--brown-2));color:var(--text-light);padding:20px 28px;position:relative;z-index:2000;min-height:72px}
 .nav-list{list-style:none;margin:0;padding:0;display:flex;gap:18px;justify-content:flex-end}
-.nav-list a{color:var(--text-light);text-decoration:none;letter-spacing:6px;font-family:Montserrat,system-ui,Arial;font-size:14px;text-transform:uppercase}
+.nav-list a{color:var(--text-light);text-decoration:none;letter-spacing:5px;font-family:Montserrat,system-ui,Arial;font-size:17px;text-transform:uppercase;padding:8px 10px;display:inline-block}
 .nav-list a.active{font-weight:600}
 .mobile-nav{display:none}
 
@@ -22,6 +22,9 @@ body,html{height:100%;margin:0;font-family:Montserrat,system-ui,Arial}
 
 .world-clocks{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:18px;max-width:900px;margin:18px auto 0;padding:0 8px}
 .world-clock{background:linear-gradient(180deg, rgba(98,62,42,0.92), rgba(98,62,42,0.76));color:var(--text-light);border-radius:10px;padding:14px 10px;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,0.16)}
+.city-clock-link{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.city-clock-link:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.22)}
+.city-clock-link:focus-visible{outline:3px solid var(--brown-2);outline-offset:3px}
 .world-clock-city{margin:0 0 10px 0;letter-spacing:2px;font-size:16px;text-transform:uppercase}
 .clock-icon{position:relative;width:66px;height:66px;margin:0 auto 10px auto}
 .clock-face{position:absolute;inset:0;border:2px solid rgba(246,239,232,0.95);border-radius:50%;background:radial-gradient(circle at 35% 35%, rgba(246,239,232,0.35), rgba(246,239,232,0.05))}
@@ -35,6 +38,91 @@ body,html{height:100%;margin:0;font-family:Montserrat,system-ui,Arial}
 .tab-panel{display:none;padding:28px}
 .tab-panel.active{display:block}
 
+.city-page{padding:28px}
+.city-page-hero{position:relative;min-height:58vh;border-radius:12px;overflow:hidden;background-position:center;background-size:cover;box-shadow:0 14px 34px rgba(43,31,24,.18)}
+.city-page-hero-barcelona{background-image:url('assets/images/Barcelona-sehenswürdigkeiten-200608105044009.jpg')}
+.city-page-hero-athens{background-image:url('assets/images/acropolis-city-state-Greece-Athens.jpg.webp')}
+.city-page-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,31,24,.08),rgba(43,31,24,.66))}
+.city-page-title{position:absolute;left:clamp(24px,6vw,72px);bottom:clamp(24px,6vw,64px);z-index:1;color:var(--text-light)}
+.city-page-title span,.city-page-kicker{text-transform:uppercase;letter-spacing:5px;font-size:13px}
+.city-page-title h2{margin:8px 0 0;font-family:'Great Vibes',cursive;font-size:clamp(72px,12vw,150px);font-weight:400;line-height:.9}
+.city-page-live{position:absolute;right:clamp(18px,4vw,48px);bottom:clamp(18px,4vw,42px);z-index:2;min-width:205px;color:var(--text-light);text-align:right;text-shadow:0 2px 8px rgba(0,0,0,.75)}
+.city-page-live-time{font-size:clamp(22px,3vw,32px);font-weight:600;letter-spacing:2px}
+.city-page-live-weather{margin-top:4px;font-size:13px;line-height:1.4}
+.city-page-content{max-width:820px;margin:34px auto;padding:0 18px;color:#2b1f18}
+.city-page-content h3{margin:8px 0 12px;font-size:clamp(26px,4vw,42px);color:var(--brown-1)}
+.city-page-content p{line-height:1.7}
+.city-page-kicker{color:var(--brown-2)}
+.more-page{max-width:1180px;margin:0 auto;padding:52px 28px 72px}
+.more-page-heading{max-width:720px;margin-bottom:28px}
+.more-page-heading h2{margin:6px 0 10px;color:var(--brown-1);font-family:'Great Vibes',cursive;font-size:clamp(64px,9vw,110px);font-weight:400;line-height:.95}
+.more-page-heading>p:last-child{color:#6b5042;font-size:17px;line-height:1.6}
+.more-subnav{display:flex;gap:10px;margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid rgba(98,62,42,.18)}
+.more-subnav-button{padding:10px 18px;border:1px solid rgba(98,62,42,.25);border-radius:999px;background:transparent;color:var(--brown-1);font:600 13px Montserrat,system-ui,sans-serif;letter-spacing:1px;cursor:pointer}
+.more-subnav-button.active,.more-subnav-button:hover{background:var(--brown-1);border-color:var(--brown-1);color:var(--text-light)}
+.more-subpage{display:none}
+.more-subpage.active{display:block}
+.more-subpage-intro{display:flex;align-items:flex-start;gap:14px;margin:24px 0}
+.more-subpage-intro>span{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:50%;background:var(--brown-2);color:white;font-size:12px}
+.more-subpage-intro h3{margin:0;color:var(--brown-1);font-size:28px}
+.more-subpage-intro p{margin:5px 0 0;color:#6b5042;line-height:1.55}
+.more-entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.more-entry-placeholder{min-height:230px;display:grid;place-items:end start;padding:20px;border:1px dashed rgba(98,62,42,.3);border-radius:12px;background:linear-gradient(145deg,rgba(189,131,113,.12),rgba(98,62,42,.06));color:#6b5042;font-size:14px;letter-spacing:.5px}
+@media(max-width:700px){
+  .more-page{padding:34px 16px 54px}
+  .more-subnav{overflow-x:auto}
+  .more-entry-grid{grid-template-columns:1fr}
+}
+.city-page-intro{max-width:680px;font-size:17px}
+.city-journal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:30px}
+.city-journal-card{background:#fff9f4;border:1px solid rgba(98,62,42,.12);border-radius:12px;padding:22px;box-shadow:0 10px 24px rgba(98,62,42,.08)}
+.city-journal-wide{grid-column:1/-1}
+.city-section-heading{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.city-section-heading span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--brown-1);color:var(--text-light);font-size:11px;letter-spacing:1px}
+.city-section-heading h4{margin:0;color:var(--brown-1);font-size:21px;letter-spacing:1px}
+.city-upcoming-list{display:grid;gap:10px}
+.city-upcoming-item{display:grid;grid-template-columns:minmax(125px,.7fr) 1.5fr;gap:18px;padding:12px 0;border-bottom:1px dashed rgba(98,62,42,.2)}
+.city-upcoming-item:last-child{border-bottom:0}
+.city-upcoming-date{color:var(--brown-2);font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.city-upcoming-route{font-size:14px;line-height:1.5}
+.city-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.city-photo-placeholder{min-height:180px;display:grid;place-items:center;text-align:center;padding:18px;border:1px dashed rgba(98,62,42,.35);border-radius:9px;background:linear-gradient(135deg,rgba(189,131,113,.12),rgba(98,62,42,.08));color:#7a5b4b;font-size:13px;letter-spacing:1px}
+.city-empty-state{padding:18px;border-left:3px solid var(--brown-2);background:rgba(189,131,113,.08);line-height:1.6;color:#6b5042}
+.course-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+.course-card{padding:18px;border-radius:10px;background:linear-gradient(135deg,rgba(189,131,113,.11),rgba(98,62,42,.05))}
+.course-card h5{margin:7px 0 8px;color:var(--brown-1);font-size:19px;line-height:1.3}
+.course-card p{margin:0;color:#5f493d;font-size:14px;line-height:1.65}
+.course-time{color:var(--brown-2);font-size:11px;font-weight:600;letter-spacing:1.5px}
+.housing-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:16px}
+.housing-heading h5{margin:0;color:var(--brown-1);font-size:25px}
+.housing-heading p{margin:5px 0 0;color:#6b5042}
+.housing-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.housing-fact{display:flex;flex-direction:column;gap:5px;padding:14px;border-radius:9px;background:rgba(189,131,113,.1)}
+.housing-fact strong{color:var(--brown-1);font-size:13px;letter-spacing:.5px}
+.housing-fact span{color:#6b5042;font-size:13px;line-height:1.45}
+.housing-neighborhood-note{margin:0 0 18px;padding:14px 16px;border-left:3px solid var(--brown-2);background:rgba(98,62,42,.05);color:#6b5042}
+.housing-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.housing-photo{margin:0;overflow:hidden;border-radius:10px;background:rgba(98,62,42,.06)}
+.housing-photo-wide{grid-column:1/-1}
+.housing-photo img{display:block;width:100%;height:360px;object-fit:cover}
+.housing-photo-wide img{height:min(52vw,520px)}
+.housing-photo figcaption{padding:10px 12px;color:var(--brown-1);font-size:13px;letter-spacing:1px}
+@media(max-width:700px){
+  .city-page{padding:16px}
+  .city-journal-grid{grid-template-columns:1fr}
+  .city-journal-wide{grid-column:auto}
+  .city-gallery{grid-template-columns:1fr}
+  .city-upcoming-item{grid-template-columns:1fr;gap:4px}
+  .housing-gallery{grid-template-columns:1fr}
+  .housing-facts{grid-template-columns:1fr}
+  .housing-photo-wide{grid-column:auto}
+  .housing-photo img,.housing-photo-wide img{height:auto;max-height:520px}
+  .course-list{grid-template-columns:1fr}
+  .city-page-live{right:14px;bottom:14px;min-width:0;max-width:55%}
+  .city-page-live-time{font-size:19px}
+  .city-page-live-weather{font-size:11px}
+}
+
 .map-container{position:relative;height:70vh}
 #mapid{height:100%;border-radius:6px}
 .map-controls{position:absolute;right:12px;top:12px;z-index:1000}
@@ -45,6 +133,7 @@ body,html{height:100%;margin:0;font-family:Montserrat,system-ui,Arial}
 .transport-emoji{font-size:18px}
 
 .flight-line{stroke:#8B5E4A}
+.drive-line{stroke:#C56A32}
 .train-line{stroke:#4A6B8B}
 .boat-line{stroke:#2E8B57}
 
@@ -55,6 +144,10 @@ body,html{height:100%;margin:0;font-family:Montserrat,system-ui,Arial}
 .editor button{background:var(--brown-2);color:var(--text-light);padding:8px 12px;border:none;border-radius:4px}
 .editor ul{list-style:none;padding:0}
 .editor li{padding:8px 0;border-bottom:1px dashed #eee}
+#flightsList li{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.flight-list-description{min-width:0;overflow-wrap:anywhere}
+.flight-list-actions{display:flex;gap:8px;flex:0 0 auto}
+.flight-list-actions button{margin:0}
 .airport-lookup-row{display:flex;gap:6px}
 .airport-lookup-row input{min-width:0;flex:1}
 .airport-lookup-row button{flex:0 0 auto}
@@ -64,6 +157,8 @@ body,html{height:100%;margin:0;font-family:Montserrat,system-ui,Arial}
 .map-bottom-bar{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(255,250,245,0.9);padding:8px;border-radius:8px;display:flex;align-items:center;gap:12px;z-index:1000}
 .map-bottom-bar input[type=range]{flex:1}
 .transport-display{font-size:14px;color:var(--brown-1)}
+.speed-control{display:flex;align-items:center;gap:7px;color:var(--brown-1);font-size:13px;white-space:nowrap}
+.speed-control input[type=range]{width:110px;flex:0 0 110px}
 
 /* Styled progress slider to match brown theme */
 #progressSlider{appearance:none;width:100%;height:8px;background:transparent}
@@ -75,35 +170,48 @@ body,html{height:100%;margin:0;font-family:Montserrat,system-ui,Arial}
 
 .editor label{font-size:14px}
 
-/* password modal */
-.pw-modal{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:2000}
-.pw-modal-content{background:white;padding:18px;border-radius:8px;max-width:420px;width:100%;box-shadow:0 6px 18px rgba(0,0,0,0.2)}
-.pw-modal-content #pwMessage{margin-bottom:8px;color:#333}
-.pw-modal-content input{width:100%;padding:8px;border-radius:6px;border:1px solid #ccc}
-.pw-modal-content button{padding:8px 12px;border-radius:6px;border:none;background:var(--brown-1);color:var(--text-light)}
-
 @media(max-width:800px){
   .title{font-size:56px}
-  .site-header{padding:8px}
+  .site-header{padding:16px;min-height:68px}
   .site-header nav{display:flex;justify-content:flex-end}
   .nav-list{display:none}
-  .mobile-nav{display:block;width:180px;max-width:60vw;margin:0;background:rgba(246,239,232,0.12);color:var(--text-light);border:1px solid rgba(246,239,232,0.45);border-radius:6px;padding:6px 8px;font-family:Montserrat,system-ui,Arial;font-size:13px}
+  .mobile-nav{display:block;width:110px;max-width:34vw;margin:0;background:rgba(246,239,232,0.12);color:var(--text-light);border:1px solid rgba(246,239,232,0.45);border-radius:6px;padding:9px 10px;font-family:Montserrat,system-ui,Arial;font-size:15px}
   .mobile-nav option{color:#2b1f18}
   .world-clocks{grid-template-columns:1fr;max-width:360px;gap:12px}
   .map-controls{left:8px;right:8px;top:8px;display:flex;justify-content:flex-end}
   .map-controls button{padding:7px 9px;margin-left:5px}
   .map-bottom-bar{flex-wrap:wrap}
   .transport-display{flex-basis:100%}
+  .top-edit-button{left:12px;top:14px;font-size:11px;padding:9px 10px}
+  .editor-heading{align-items:stretch;flex-direction:column}
+  .editor-heading #backToMapBtn{align-self:flex-start}
 }
 
 /* Top-left edit button */
-.top-edit-button{position:absolute;left:12px;top:12px;background:transparent;border:none;color:var(--text-light);padding:3px 6px;border-radius:6px;font-family:Montserrat,system-ui,Arial;letter-spacing:2px;font-size:10px;text-transform:uppercase}
+.top-edit-button{position:absolute;left:18px;top:18px;background:transparent;border:1px solid rgba(246,239,232,0.5);color:var(--text-light);padding:9px 12px;border-radius:6px;font-family:Montserrat,system-ui,Arial;letter-spacing:2px;font-size:13px;text-transform:uppercase;cursor:pointer}
 .top-edit-button:hover{background:rgba(255,250,245,0.03)}
+
+.editor-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.editor-heading h2{margin:0}
+.editor-heading #backToMapBtn{background:var(--brown-1);white-space:nowrap}
+
+@media(max-width:800px){
+  .top-edit-button{left:12px;top:14px;font-size:11px;padding:9px 10px}
+  .editor-heading{align-items:stretch;flex-direction:column}
+  .editor-heading #backToMapBtn{align-self:flex-start}
+}
 
 /* small edit menu under the top edit button */
 .edit-menu{position:absolute;left:12px;top:44px;background:var(--text-light);color:#2b1f18;border-radius:8px;padding:8px;box-shadow:0 6px 18px rgba(0,0,0,0.2);z-index:2500}
 .edit-menu .edit-menu-btn{display:block;background:transparent;border:none;padding:8px 12px;width:220px;text-align:left;border-radius:6px;font-family:Montserrat,system-ui,Arial;cursor:pointer}
 .edit-menu .edit-menu-btn:hover{background:rgba(98,62,42,0.06)}
+
+/* Password prompt for flight editing */
+.pw-modal{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(43,31,24,.68)}
+.pw-modal-content{width:min(400px,100%);background:#fff9f4;color:#2b1f18;border-radius:10px;padding:22px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.pw-modal-content input{width:100%;margin-top:14px;padding:10px;border:1px solid rgba(98,62,42,.35);border-radius:6px;font:inherit}
+.pw-modal-content button{padding:8px 12px;border:0;border-radius:6px;cursor:pointer}
+#pwSubmit{background:var(--brown-1);color:var(--text-light)}
 
 /* Timeline styles */
 .timeline{margin:18px 0 36px;border-radius:8px;background:var(--brown-1);color:var(--text-light);padding:28px}
@@ -115,6 +223,8 @@ body,html{height:100%;margin:0;font-family:Montserrat,system-ui,Arial}
 
 @media(max-width:800px){
   .timeline{padding:18px}
+  #flightsList li{align-items:flex-start;flex-direction:column}
+  .flight-list-actions{width:100%;flex-wrap:wrap}
 }
 
 /* Postcards */

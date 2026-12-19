@@ -1,0 +1,110 @@
+[
+  {
+    "from": "Chicago",
+    "to": "Montréal",
+    "fromAirportCode": "ORD",
+    "toAirportCode": "YUL",
+    "type": "flight",
+    "date": "2026-12-28",
+    "time": "10:00",
+    "endDate": "",
+    "fromCoords": [
+      41.979974,
+      -87.909816
+    ],
+    "toCoords": [
+      45.468729,
+      -73.742488
+    ]
+  },
+  {
+    "from": "Montréal",
+    "to": "Barcelona",
+    "fromAirportCode": "YUL",
+    "toAirportCode": "BCN",
+    "type": "flight",
+    "date": "2026-12-28",
+    "time": "20:00",
+    "endDate": "",
+    "fromCoords": [
+      45.468729,
+      -73.742488
+    ],
+    "toCoords": [
+      41.296944,
+      2.079047
+    ]
+  },
+  {
+    "from": "Barcelona",
+    "to": "Athens",
+    "fromAirportCode": "BCN",
+    "toAirportCode": "ATH",
+    "type": "flight",
+    "date": "2027-02-13",
+    "time": "",
+    "endDate": "",
+    "fromCoords": [
+      41.296944,
+      2.079047
+    ],
+    "toCoords": [
+      37.937253,
+      23.954622
+    ]
+  },
+  {
+    "from": "Athens",
+    "to": "Munich",
+    "fromAirportCode": "ATH",
+    "toAirportCode": "MUC",
+    "type": "flight",
+    "date": "2027-03-27",
+    "time": "06:00",
+    "endDate": "",
+    "fromCoords": [
+      37.937253,
+      23.954622
+    ],
+    "toCoords": [
+      48.353963,
+      11.778593
+    ]
+  },
+  {
+    "from": "Munich",
+    "to": "Chicago",
+    "fromAirportCode": "MUC",
+    "toAirportCode": "ORD",
+    "type": "flight",
+    "date": "2027-03-27",
+    "time": "10:00",
+    "endDate": "",
+    "fromCoords": [
+      48.353963,
+      11.778593
+    ],
+    "toCoords": [
+      41.979974,
+      -87.909816
+    ]
+  },
+  {
+    "from": "Chicago",
+    "to": "Moline",
+    "fromAirportCode": "ORD",
+    "toAirportCode": "MLI",
+    "type": "flight",
+    "date": "2027-03-27",
+    "time": "18:00",
+    "endDate": "2027-03-27",
+    "fromCoords": [
+      41.979974,
+      -87.909816
+    ],
+    "toCoords": [
+      41.447721,
+      -90.511466
+    ]
+  }
+]

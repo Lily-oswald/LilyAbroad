@@ -1,10 +1,69 @@
 // Basic tab routing
 function showTab(tab){
-  // If user wants to open the edit tab, ensure authentication first
-  if(tab==='edit' || tab==='postcard-editor'){
-    ensureAuth(true).then(ok=>{ if(ok){ activateTab(tab); } }).catch(()=>{}); return;
+  if(tab==='edit'){
+    ensureFlightEditAuth().then(ok=>{
+      if(ok) activateTab(tab);
+    }).catch(()=>{});
+    return;
   }
   activateTab(tab);
+}
+
+const FLIGHT_EDIT_PASSWORD_HASH = '993df50f952eb0d47f236ac8aa886d795ba6e161026a011c144c98ed27ef95ae';
+const FLIGHT_EDIT_AUTH_KEY = 'flightEditAuthenticated';
+
+async function hashString(value){
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), byte=>byte.toString(16).padStart(2, '0')).join('');
+}
+
+function requestFlightEditPassword(message='Enter password to edit flight details'){
+  return new Promise(resolve=>{
+    const modal = document.getElementById('pwModal');
+    const messageEl = document.getElementById('pwMessage');
+    const input = document.getElementById('pwInput');
+    const confirmInput = document.getElementById('pwConfirm');
+    const submit = document.getElementById('pwSubmit');
+    const cancel = document.getElementById('pwCancel');
+
+    messageEl.textContent = message;
+    input.value = '';
+    confirmInput.style.display = 'none';
+    modal.style.display = 'flex';
+    setTimeout(()=>input.focus(), 0);
+
+    function cleanup(){
+      modal.style.display = 'none';
+      submit.removeEventListener('click', onSubmit);
+      cancel.removeEventListener('click', onCancel);
+      input.removeEventListener('keydown', onKeydown);
+    }
+    function onSubmit(){ cleanup(); resolve(input.value); }
+    function onCancel(){ cleanup(); resolve(null); }
+    function onKeydown(event){
+      if(event.key==='Enter') onSubmit();
+      if(event.key==='Escape') onCancel();
+    }
+
+    submit.addEventListener('click', onSubmit);
+    cancel.addEventListener('click', onCancel);
+    input.addEventListener('keydown', onKeydown);
+  });
+}
+
+async function ensureFlightEditAuth(){
+  if(sessionStorage.getItem(FLIGHT_EDIT_AUTH_KEY)==='1') return true;
+  let message = 'Enter password to edit flight details';
+  while(true){
+    const password = await requestFlightEditPassword(message);
+    if(password===null) return false;
+    if(await hashString(password)===FLIGHT_EDIT_PASSWORD_HASH){
+      sessionStorage.setItem(FLIGHT_EDIT_AUTH_KEY, '1');
+      return true;
+    }
+    message = 'Incorrect password. Try again.';
+  }
 }
 
 function activateTab(tab){
@@ -33,6 +92,25 @@ if(mobileNav){
   });
 }
 
+document.querySelectorAll('[data-tab-target]').forEach(element=>{
+  const openTarget = ()=>showTab(element.dataset.tabTarget);
+  element.addEventListener('click', openTarget);
+  element.addEventListener('keydown', event=>{
+    if(event.key==='Enter' || event.key===' '){
+      event.preventDefault();
+      openTarget();
+    }
+  });
+});
+
+document.querySelectorAll('[data-more-section]').forEach(button=>{
+  button.addEventListener('click', ()=>{
+    const section = button.dataset.moreSection;
+    document.querySelectorAll('[data-more-section]').forEach(item=>item.classList.toggle('active', item===button));
+    document.querySelectorAll('[data-more-panel]').forEach(panel=>panel.classList.toggle('active', panel.dataset.morePanel===section));
+  });
+});
+
 // Slideshow
 // Slideshow - populate from manifest if available, otherwise use defaults embedded earlier
 let slides = [];
@@ -43,6 +121,7 @@ function createSlide(url){
 }
 async function loadSlides(){
   const container = document.getElementById('slideshow');
+  if(!container) return;
   container.innerHTML = '';
   // try manifest
   try{
@@ -54,12 +133,17 @@ async function loadSlides(){
       }
     }
   }catch(e){/* ignore */}
-  // if still empty, fallback to a few remote photos
+  // If the manifest cannot load (for example, when opened as a local file),
+  // use only the bundled Barcelona and Athens photos.
   if(container.children.length===0){
     const defaults = [
-      'https://images.unsplash.com/photo-1508051123993-3d1b1d7f14a9?auto=format&fit=crop&w=1600&q=60',
-      'https://images.unsplash.com/photo-1504198266280-5f07b8d7f6f3?auto=format&fit=crop&w=1600&q=60',
-      'https://images.unsplash.com/photo-1528909514045-2fa4ac7a08ba?auto=format&fit=crop&w=1600&q=60'
+      'assets/images/Barcelona-sehenswürdigkeiten-200608105044009.jpg',
+      'assets/images/spain-barcelona-sagrada-familia-080416-az.jpg',
+      'assets/images/barcelona-skyline.jpg',
+      'assets/images/acropolis-city-state-Greece-Athens.jpg.webp',
+      'assets/images/acropolis.jpg',
+      'assets/images/athens-city-view.jpg',
+      'assets/images/athens-acropolis-wide.jpg'
     ];
     defaults.forEach(u=>{ container.appendChild(createSlide(u)); });
   }
@@ -81,7 +165,7 @@ loadSlides().then(startSlideshow).catch(()=>{});
 
 // Home world clocks
 function initWorldClocks(){
-  const clockCards = Array.from(document.querySelectorAll('.world-clock'));
+  const clockCards = Array.from(document.querySelectorAll('.world-clock, .city-page-live'));
   if(clockCards.length===0) return;
 
   clockCards.forEach(card=>{
@@ -91,7 +175,6 @@ function initWorldClocks(){
         timeZone: zone,
         hour: 'numeric',
         minute: '2-digit',
-        second: '2-digit',
         hour12: true
       }),
       date: new Intl.DateTimeFormat('en-US', {
@@ -160,7 +243,7 @@ function weatherDescription(code){
 }
 
 async function updateWorldWeather(){
-  await Promise.all(Array.from(document.querySelectorAll('.world-clock')).map(async card=>{
+  await Promise.all(Array.from(document.querySelectorAll('.world-clock, .city-page-live')).map(async card=>{
     const weatherEl = card.querySelector('[data-role="weather"]');
     if(!weatherEl) return;
     const controller = new AbortController();
@@ -196,6 +279,7 @@ setInterval(updateWorldWeather, 15 * 60 * 1000);
 let mapInitialized = false;
 let map, flightsLayer;
 const DEFAULT_MAP_ZOOM = 5;
+const DEFAULT_MAP_CENTER = [37.5, -96];
 let flightMarkers = [];
 let flightPolylines = [];
 const defaultFlights = [
@@ -205,7 +289,7 @@ const defaultFlights = [
 ];
 
 function sortFlightsChronologically(flights){
-  return Array.from(flights || []).sort((a,b)=>{
+  const sorted = Array.from(flights || []).sort((a,b)=>{
     const aDate = a && a.date ? a.date : null;
     const bDate = b && b.date ? b.date : null;
     if(!aDate && !bDate) return 0;
@@ -213,6 +297,57 @@ function sortFlightsChronologically(flights){
     if(!bDate) return -1;
     return aDate.localeCompare(bDate);
   });
+
+  // Within each date, arrange connected legs into travel order.
+  const result = [];
+  for(let start=0; start<sorted.length;){
+    const date = sorted[start] && sorted[start].date ? sorted[start].date : '';
+    let end = start + 1;
+    while(end < sorted.length && ((sorted[end] && sorted[end].date) || '') === date) end++;
+    result.push(...orderSameDateLegs(sorted.slice(start, end)));
+    start = end;
+  }
+  return result;
+}
+
+function orderSameDateLegs(legs){
+  const timed = legs.filter(leg=>leg && leg.time);
+  const untimed = legs.filter(leg=>!leg || !leg.time);
+  timed.sort((a,b)=>a.time.localeCompare(b.time));
+
+  const orderedTimed = [];
+  for(let start=0; start<timed.length;){
+    const time = timed[start].time;
+    let end = start + 1;
+    while(end < timed.length && timed[end].time===time) end++;
+    orderedTimed.push(...orderConnectedLegs(timed.slice(start, end)));
+    start = end;
+  }
+  return [...orderedTimed, ...orderConnectedLegs(untimed)];
+}
+
+function orderConnectedLegs(legs){
+  const remaining = Array.from(legs);
+  const ordered = [];
+  const key = value=>String(value || '').trim().toLowerCase();
+
+  while(remaining.length){
+    // Prefer a route origin that is not another remaining leg's destination.
+    let startIndex = remaining.findIndex((leg, index)=>
+      !remaining.some((other, otherIndex)=>otherIndex!==index && key(other.to)===key(leg.from))
+    );
+    if(startIndex < 0) startIndex = 0;
+    let current = remaining.splice(startIndex, 1)[0];
+    ordered.push(current);
+
+    while(remaining.length){
+      const nextIndex = remaining.findIndex(leg=>key(leg.from)===key(current.to));
+      if(nextIndex < 0) break;
+      current = remaining.splice(nextIndex, 1)[0];
+      ordered.push(current);
+    }
+  }
+  return ordered;
 }
 
 function loadFlights(){
@@ -225,7 +360,7 @@ function loadFlights(){
   try{
     const parsed = JSON.parse(raw);
     if(!Array.isArray(parsed)) throw new Error('Invalid flights data');
-    const flights = sortFlightsChronologically(parsed);
+    const flights = sortFlightsChronologically(normalizeFlightCityNames(parsed));
     // Keep older saved data normalized after the next load as well.
     if(JSON.stringify(flights)!==raw) localStorage.setItem('flights', JSON.stringify(flights));
     return flights;
@@ -237,13 +372,71 @@ function loadFlights(){
 }
 
 function saveFlights(flights){
-  localStorage.setItem('flights', JSON.stringify(sortFlightsChronologically(flights)));
+  localStorage.setItem('flights', JSON.stringify(sortFlightsChronologically(normalizeFlightCityNames(flights))));
+  renderCityUpcoming();
+}
+
+function formatCityPlanDate(date, time){
+  if(!date) return 'Date TBD';
+  const parsed = new Date(`${date}T12:00:00`);
+  const dateLabel = Number.isNaN(parsed.getTime()) ? date : new Intl.DateTimeFormat('en-US', {
+    month:'short', day:'numeric', year:'numeric'
+  }).format(parsed);
+  if(!time) return dateLabel;
+  const [hour, minute] = time.split(':').map(Number);
+  const timeDate = new Date(2000, 0, 1, hour, minute);
+  const timeLabel = new Intl.DateTimeFormat('en-US', {hour:'numeric', minute:'2-digit'}).format(timeDate);
+  return `${dateLabel} · ${timeLabel}`;
+}
+
+function renderCityUpcoming(){
+  document.querySelectorAll('.city-upcoming-list[data-airport-code]').forEach(container=>{
+    const airportCode = container.dataset.airportCode;
+    const flights = loadFlights().filter(leg=>
+      String(leg.fromAirportCode || '').toUpperCase()===airportCode ||
+      String(leg.toAirportCode || '').toUpperCase()===airportCode
+    );
+    container.innerHTML = '';
+    if(flights.length===0){
+      const empty = document.createElement('div');
+      empty.className = 'city-empty-state';
+      empty.textContent = 'Travel plans will appear here when a route for this city is added to the map.';
+      container.appendChild(empty);
+      return;
+    }
+    flights.forEach(leg=>{
+      const item = document.createElement('div');
+      item.className = 'city-upcoming-item';
+      const date = document.createElement('div');
+      date.className = 'city-upcoming-date';
+      date.textContent = formatCityPlanDate(leg.date, leg.time);
+      const route = document.createElement('div');
+      route.className = 'city-upcoming-route';
+      route.textContent = `${transportEmoji(leg.type)} ${leg.from} → ${leg.to}`;
+      item.append(date, route);
+      container.appendChild(item);
+    });
+  });
+}
+
+async function loadFlightsFromRepository(){
+  const response = await fetch('flights.json', {cache:'no-store'});
+  if(!response.ok) throw new Error(`Unable to load flights.json (${response.status})`);
+  const flights = await response.json();
+  const validCoords = coords => Array.isArray(coords) && coords.length===2 && coords.every(Number.isFinite);
+  const valid = Array.isArray(flights) && flights.every(item=>
+    item && typeof item.from==='string' && typeof item.to==='string' &&
+    validCoords(item.fromCoords) && validCoords(item.toCoords)
+  );
+  if(!valid) throw new Error('flights.json contains invalid travel paths');
+  saveFlights(flights);
+  return flights;
 }
 
 function initMapIfNeeded(){
   if(mapInitialized) return;
   mapInitialized = true;
-  map = L.map('mapid',{scrollWheelZoom:false}).setView([40,0],2);
+  map = L.map('mapid',{scrollWheelZoom:false}).setView(DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map);
   flightsLayer = L.layerGroup().addTo(map);
   // single click zoom to the clicked location at a sensible default zoom level
@@ -263,29 +456,34 @@ function initMapIfNeeded(){
     const initVal = parseFloat(slider.value) || 0;
     updateMapBrownsByProgress(initMax>0 ? Math.min(1, initVal/initMax) : Math.min(1, initVal/100));
   }
+  const speedSlider = document.getElementById('speedSlider');
+  const speedValue = document.getElementById('speedValue');
+  if(speedSlider){
+    const updateSpeed = ()=>{
+      playbackSpeedMultiplier = parseFloat(speedSlider.value) || 1;
+      if(speedValue) speedValue.textContent = `${playbackSpeedMultiplier}×`;
+    };
+    speedSlider.addEventListener('input', updateSpeed);
+    updateSpeed();
+  }
   // fitBounds button removed — map controls simplified
   document.getElementById('playFlights').addEventListener('click', ()=>{ toggleFlightAnimation(); });
   document.getElementById('previousFlight').addEventListener('click', ()=>{ changePlaybackLeg(-1); });
   document.getElementById('nextFlight').addEventListener('click', ()=>{ changePlaybackLeg(1); });
-  const backupBtn = document.getElementById('backupBtn');
-  if(backupBtn){ backupBtn.addEventListener('click', ()=>{ backupToServer(); }); }
-  const restoreBtn = document.getElementById('restoreBtn');
-  if(restoreBtn){ restoreBtn.addEventListener('click', ()=>{ restoreFromServer(); }); }
-  const publishBtn = document.getElementById('publishBtn');
-  if(publishBtn){ publishBtn.addEventListener('click', ()=>{ ensureAuth().then(ok=>{ if(ok) publishToServer(); }); }); }
-  const serverSettings = document.getElementById('serverSettings');
-  if(serverSettings){ serverSettings.addEventListener('click', ()=>{ promptServerSettings(); }); }
-  updateServerInfoUI();
 }
 
-// Top-left edit button shows a small authenticated menu with options
+// The only editing function exposed in the UI is travel-path editing.
 const topEditBtn = document.getElementById('topEditBtn');
 const editMenu = document.getElementById('editMenu');
 if(topEditBtn){
   topEditBtn.addEventListener('click', ()=>{
-    if(editMenu){ editMenu.style.display = (editMenu.style.display==='block')? 'none' : 'block'; }
-    else { showTab('edit'); }
+    showTab('edit');
   });
+}
+
+const backToMapBtn = document.getElementById('backToMapBtn');
+if(backToMapBtn){
+  backToMapBtn.addEventListener('click', ()=>showTab('map'));
 }
 
 // Menu buttons
@@ -335,6 +533,134 @@ function greatCirclePoints(fromCoords, toCoords, segments=160){
   return points;
 }
 
+function curveRoutePoints(points, curveOffset){
+  if(!curveOffset || !Array.isArray(points) || points.length < 2) return points;
+  const start = points[0];
+  const end = points[points.length - 1];
+  const middleLatitude = (start[0] + end[0]) / 2;
+  const longitudeScale = Math.max(0.2, Math.cos(middleLatitude * Math.PI / 180));
+  const eastWest = (end[1] - start[1]) * longitudeScale;
+  const northSouth = end[0] - start[0];
+  const length = Math.hypot(eastWest, northSouth) || 1;
+  const perpendicularEast = -northSouth / length;
+  const perpendicularNorth = eastWest / length;
+  const distance = routeDistanceKm(start, end);
+  const bend = Math.min(4, Math.max(0.45, distance / 1800)) * curveOffset;
+
+  return points.map((point, index)=>{
+    const arc = Math.sin(Math.PI * index / (points.length - 1)) * bend;
+    return [
+      point[0] + perpendicularNorth * arc,
+      point[1] + perpendicularEast * arc / longitudeScale
+    ];
+  });
+}
+
+function flightCurveOffset(leg, index, flights){
+  if(leg.type!=='flight') return 0;
+  const endpointKey = value=>String(value || '').trim().toLowerCase();
+  const routeEndpoint = (item, side)=>{
+    const code = endpointKey(item[`${side}AirportCode`]);
+    if(code) return code;
+    const coords = item[`${side}Coords`];
+    if(Array.isArray(coords) && coords.length===2) return `${coords[0].toFixed(2)},${coords[1].toFixed(2)}`;
+    return endpointKey(item[side]);
+  };
+  const routeKey = item=>[routeEndpoint(item, 'from'), routeEndpoint(item, 'to')].sort().join('|');
+  const key = routeKey(leg);
+  // curveRoutePoints flips its perpendicular when a route is reversed. Normalize
+  // to one canonical direction so outbound and return offsets remain distinct.
+  const directionScale = routeEndpoint(leg, 'from') <= routeEndpoint(leg, 'to') ? 1 : -1;
+  const airportPair = [endpointKey(leg.fromAirportCode), endpointKey(leg.toAirportCode)].sort().join('|');
+  const cityPair = [endpointKey(leg.from), endpointKey(leg.to)].sort().join('|');
+  const curveScale = airportPair==='atl|bhm' || cityPair==='atlanta|birmingham' ? 0.3 : 1;
+  const matchingIndexes = flights
+    .map((item, itemIndex)=>item.type==='flight' && routeKey(item)===key ? itemIndex : -1)
+    .filter(itemIndex=>itemIndex>=0);
+  const occurrence = Math.max(0, matchingIndexes.indexOf(index));
+  if(matchingIndexes.length===1){
+    return directionScale * curveScale;
+  }
+  if(occurrence===0) return 0;
+  const side = occurrence % 2===1 ? 1 : -1;
+  const level = Math.min(3, Math.ceil(occurrence / 2));
+  return directionScale * side * (1 + level * 1.5) * curveScale;
+}
+
+function routeDistanceKm(fromCoords, toCoords){
+  const toRadians = degrees=>degrees * Math.PI / 180;
+  const lat1 = toRadians(fromCoords[0]);
+  const lat2 = toRadians(toCoords[0]);
+  const deltaLat = lat2 - lat1;
+  const deltaLon = toRadians(toCoords[1] - fromCoords[1]);
+  const a = Math.sin(deltaLat/2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(deltaLon/2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function transportColor(type){
+  if(type==='drive') return '#C56A32';
+  if(type==='train') return '#4A6B8B';
+  if(type==='boat') return '#2E8B57';
+  return '#8B5E4A';
+}
+
+function transportEmoji(type){
+  if(type==='drive') return '🚗';
+  if(type==='train') return '🚆';
+  if(type==='boat') return '⛴️';
+  return '✈️';
+}
+
+const drivingRouteCache = new Map();
+
+function resampleRoute(points, sampleCount=160){
+  if(!Array.isArray(points) || points.length < 2) return points;
+  const cumulative = [0];
+  for(let i=1; i<points.length; i++){
+    cumulative.push(cumulative[i-1] + routeDistanceKm(points[i-1], points[i]));
+  }
+  const total = cumulative[cumulative.length-1];
+  if(total===0) return [points[0], points[points.length-1]];
+  const sampled = [];
+  let segment = 1;
+  for(let i=0; i<=sampleCount; i++){
+    const target = total * i / sampleCount;
+    while(segment < cumulative.length-1 && cumulative[segment] < target) segment++;
+    const startDistance = cumulative[segment-1];
+    const segmentDistance = cumulative[segment] - startDistance;
+    const ratio = segmentDistance ? (target - startDistance) / segmentDistance : 0;
+    sampled.push([
+      points[segment-1][0] + (points[segment][0] - points[segment-1][0]) * ratio,
+      points[segment-1][1] + (points[segment][1] - points[segment-1][1]) * ratio
+    ]);
+  }
+  return sampled;
+}
+
+async function travelRoutePoints(leg, segments=160, curveOffset=0){
+  if(leg.type!=='drive'){
+    const route = greatCirclePoints(leg.fromCoords, leg.toCoords, segments);
+    return leg.type==='flight' ? curveRoutePoints(route, curveOffset) : route;
+  }
+  const key = `${leg.fromCoords.join(',')}|${leg.toCoords.join(',')}`;
+  if(drivingRouteCache.has(key)) return drivingRouteCache.get(key);
+  try{
+    const coordinates = `${leg.fromCoords[1]},${leg.fromCoords[0]};${leg.toCoords[1]},${leg.toCoords[0]}`;
+    const response = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordinates}?overview=full&geometries=geojson`);
+    if(!response.ok) throw new Error(`Routing request failed (${response.status})`);
+    const data = await response.json();
+    const geometry = data.routes && data.routes[0] && data.routes[0].geometry;
+    if(!geometry || !Array.isArray(geometry.coordinates)) throw new Error('No driving route found');
+    const route = resampleRoute(geometry.coordinates.map(point=>[point[1], point[0]]), segments);
+    drivingRouteCache.set(key, route);
+    return route;
+  }catch(error){
+    console.warn('Driving directions unavailable; using a direct route.', error);
+    return greatCirclePoints(leg.fromCoords, leg.toCoords, segments);
+  }
+}
+
 function renderFlights(){
   flightsLayer.clearLayers();
   flightMarkers = [];
@@ -365,12 +691,11 @@ function renderFlights(){
     flightMarkers.push(mk);
   });
   // draw legs
-  flights.forEach(f=>{
-    const p1 = f.fromCoords;
-    const p2 = f.toCoords;
-    const color = (f.type==='train')? '#4A6B8B' : (f.type==='boat')? '#2E8B57' : '#8B5E4A';
-    const pl = L.polyline(greatCirclePoints(p1, p2),{color:color,weight:3,opacity:0}).addTo(flightsLayer);
-    flightPolylines.push(pl);
+  flights.forEach(async (f, index)=>{
+    const color = transportColor(f.type);
+    const routePoints = await travelRoutePoints(f, 160, flightCurveOffset(f, index, flights));
+    const pl = L.polyline(routePoints,{color:color,weight:3,opacity:0}).addTo(flightsLayer);
+    flightPolylines[index] = pl;
   });
   // update timeline below the map
   renderTimeline(flights);
@@ -425,14 +750,12 @@ function renderTimeline(flights){
     return new Date(a.date) - new Date(b.date);
   });
 
-  // Render both flights and inferred stays: for each flight, show the flight event on its date,
-  // then show the stay at the destination from that date until the next flight (or user-provided endDate)
+  // Show only travel legs. Do not infer or display stays between them.
   if(ordered.length===0){
     const p = document.createElement('div'); p.className='timeline-item'; p.textContent='No scheduled travel yet.'; list.appendChild(p);
   } else {
     for(let i=0;i<ordered.length;i++){
       const cur = ordered[i];
-      const next = ordered[i+1];
       // Flight event
       const flightItem = document.createElement('div'); flightItem.className='timeline-item';
       const flightDateEl = document.createElement('div'); flightDateEl.className='timeline-date';
@@ -442,17 +765,6 @@ function renderTimeline(flights){
       flightItem.appendChild(flightDateEl); flightItem.appendChild(flightEv);
       list.appendChild(flightItem);
 
-      // Inferred stay: start at cur.date, end at cur.endDate || next.date
-      const stayStart = cur.date || null;
-      const stayEnd = cur.endDate || (next && next.date) || null;
-      // Only render stay if we have at least some date info or to show TBD stay
-      const stayItem = document.createElement('div'); stayItem.className='timeline-item';
-      const stayDateEl = document.createElement('div'); stayDateEl.className='timeline-date';
-      stayDateEl.textContent = (stayStart || stayEnd) ? formatRangeLabel(stayStart, stayEnd) : 'TBD';
-      const stayEv = document.createElement('div'); stayEv.className='timeline-event';
-      stayEv.textContent = cur.to ? `IN ${cur.to.toUpperCase()}` : 'TBD';
-      stayItem.appendChild(stayDateEl); stayItem.appendChild(stayEv);
-      list.appendChild(stayItem);
     }
   }
 
@@ -506,15 +818,17 @@ let playbackIndex = 0;
 let playbackRunId = 0;
 let animMarker = null;
 let animLine = null;
+const PLAYBACK_SPEED_KM_PER_SECOND = 1000;
+let playbackSpeedMultiplier = 1;
 
 function createTransportIcon(type){
-  const emoji = (type==='train')? '🚆' : (type==='boat')? '⛴️' : '✈️';
+  const emoji = transportEmoji(type);
   return L.divIcon({className:'plane-icon', html:`<span class="transport-emoji">${emoji}</span>`, iconSize:[28,28]});
 }
 
 function transportPlaybackLabel(leg){
   const type = leg.type || 'flight';
-  const emoji = type==='train' ? '🚆' : type==='boat' ? '⛴️' : '✈️';
+  const emoji = transportEmoji(type);
   const typeLabel = type.charAt(0).toUpperCase() + type.slice(1);
   let dateLabel = '';
   if(leg.date){
@@ -532,6 +846,14 @@ function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
 
 function focusMapOnLeg(routePoints){
   return new Promise(resolve=>{
+    const currentBounds = map.getBounds();
+    const start = routePoints[0];
+    const end = routePoints[routePoints.length - 1];
+    if(start && end && currentBounds.contains(start) && currentBounds.contains(end)){
+      resolve();
+      return;
+    }
+
     let settled = false;
     const finish = ()=>{
       if(settled) return;
@@ -545,11 +867,11 @@ function focusMapOnLeg(routePoints){
       padding: [60, 60],
       maxZoom: 7,
       animate: true,
-      duration: 1.1
+      duration: Math.max(0.1, 1.1 / playbackSpeedMultiplier)
     });
 
     // Leaflet may skip moveend when the requested view is already active.
-    setTimeout(finish, 1400);
+    setTimeout(finish, Math.max(200, 1400 / playbackSpeedMultiplier));
   });
 }
 
@@ -563,7 +885,6 @@ async function animateFlightsSequentially(startIndex=0, runId=playbackRunId){
   flightPolylines.forEach((line, index)=>line.setStyle({opacity:index < startIndex ? 0.9 : 0}));
   // compute total steps for slider
   const stepsPerLeg = 160;
-  const duration = 2200;
   const totalSteps = flights.length * stepsPerLeg;
   const slider = document.getElementById('progressSlider');
   slider.max = totalSteps;
@@ -583,29 +904,34 @@ async function animateFlightsSequentially(startIndex=0, runId=playbackRunId){
     if(!isAnimating || runId!==playbackRunId) break;
     playbackIndex = idx;
     const f = flights[idx];
-    const routePoints = greatCirclePoints(f.fromCoords, f.toCoords, stepsPerLeg);
+    const routePoints = await travelRoutePoints(f, stepsPerLeg, flightCurveOffset(f, idx, flights));
+    const routeKm = routePoints.slice(1).reduce((total, point, i)=>total + routeDistanceKm(routePoints[i], point), 0);
+    const duration = routeKm / PLAYBACK_SPEED_KM_PER_SECOND * 1000;
     document.getElementById('currentTransport').textContent = transportPlaybackLabel(f);
     await focusMapOnLeg(routePoints);
     if(!isAnimating || runId!==playbackRunId) break;
     await waitWhilePlaybackPaused(runId);
     animLine.setLatLngs([]);
-    animLine.setStyle({color: (f.type==='train')? '#4A6B8B' : (f.type==='boat')? '#2E8B57' : '#FFDAB9'});
+    animLine.setStyle({color: transportColor(f.type)});
     animMarker.setIcon(createTransportIcon(f.type));
-    const stepTime = duration / stepsPerLeg;
-    for(let i=0;i<routePoints.length && isAnimating && runId===playbackRunId;i++){
+    const stepTime = duration / Math.max(1, routePoints.length - 1);
+    for(let i=0;i<routePoints.length && isAnimating && runId===playbackRunId;){
       await waitWhilePlaybackPaused(runId);
       if(!isAnimating || runId!==playbackRunId) break;
       animMarker.setLatLng(routePoints[i]);
-      const pts = animLine.getLatLngs(); pts.push(routePoints[i]); animLine.setLatLngs(pts);
-      stepCounter++;
+      animLine.setLatLngs(routePoints.slice(0, i + 1));
+      const frameSkip = Math.max(1, Math.floor(playbackSpeedMultiplier));
+      const nextIndex = Math.min(routePoints.length, i + frameSkip);
+      stepCounter += nextIndex - i;
       slider.value = Math.min(stepCounter, totalSteps);
-      await sleep(stepTime);
+      await sleep(stepTime * frameSkip / playbackSpeedMultiplier);
+      i = nextIndex;
     }
     if(isAnimating && runId===playbackRunId && flightPolylines[idx]){
       flightPolylines[idx].setStyle({opacity:0.9});
     }
     // small pause between legs
-    await sleep(300);
+    await sleep(300 / playbackSpeedMultiplier);
   }
 
   if(runId!==playbackRunId) return;
@@ -658,66 +984,51 @@ function changePlaybackLeg(direction){
 
 // no saved view — we won't change the user's map view during animation
 
-// Authentication for edit page
-function isAuthenticated(){ return sessionStorage.getItem('editAuth')==='1'; }
-
-function showPasswordModal(message, needConfirm=false){
-  return new Promise(resolve=>{
-    const modal = document.getElementById('pwModal');
-    const msg = document.getElementById('pwMessage');
-    const input = document.getElementById('pwInput');
-    const confirm = document.getElementById('pwConfirm');
-    const submit = document.getElementById('pwSubmit');
-    const cancel = document.getElementById('pwCancel');
-    msg.textContent = message;
-    input.value = '';
-    confirm.value = '';
-    confirm.style.display = needConfirm ? 'block' : 'none';
-    modal.style.display = 'flex';
-    function cleanup(){ modal.style.display='none'; submit.removeEventListener('click',onSubmit); cancel.removeEventListener('click',onCancel); }
-    function onSubmit(){ const v = input.value || ''; const c = confirm.value || ''; cleanup(); resolve({ok:true,value:v,confirm:c}); }
-    function onCancel(){ cleanup(); resolve({ok:false}); }
-    submit.addEventListener('click', onSubmit);
-    cancel.addEventListener('click', onCancel);
-  });
-}
-
-async function ensureAuth(requireFresh=false){
-  if(!requireFresh && isAuthenticated()) return true;
-  const saved = localStorage.getItem('editPassword');
-  // if there is no saved password, set the provided secret once (Travelmore10$) hashed
-  if(!saved){
-    const preset = 'Travelmore10$';
-    const hashed = await hashString(preset);
-    localStorage.setItem('editPassword', hashed);
-  }
-  // proceed to prompt for password entry
-  // prompt for password
-  const p = await showPasswordModal('Enter password to access Edit Travel Path');
-  if(!p.ok) return false;
-  const enteredHash = await hashString(p.value);
-  const stored = localStorage.getItem('editPassword');
-  if(enteredHash===stored){ sessionStorage.setItem('editAuth','1'); return true; }
-  alert('Incorrect password');
-  return false;
-}
-
-async function hashString(s){
-  const enc = new TextEncoder().encode(s);
-  const buf = await crypto.subtle.digest('SHA-256', enc);
-  const arr = Array.from(new Uint8Array(buf));
-  return arr.map(b=>b.toString(16).padStart(2,'0')).join('');
-}
-
 // Editor UI
 const flightForm = document.getElementById('flightForm');
 const flightsList = document.getElementById('flightsList');
 const submitBtn = document.getElementById('submitBtn');
 const cancelBtn = document.getElementById('cancelEdit');
+const swapRouteBtn = document.getElementById('swapRouteBtn');
 const airportLookupStatus = document.getElementById('airportLookupStatus');
 let editingIndex = null;
 
+if(swapRouteBtn){
+  swapRouteBtn.addEventListener('click', ()=>{
+    [
+      ['fromAirportCode', 'toAirportCode'],
+      ['from', 'to'],
+      ['fromCoords', 'toCoords']
+    ].forEach(([fromName, toName])=>{
+      const fromInput = flightForm.elements[fromName];
+      const toInput = flightForm.elements[toName];
+      const fromValue = fromInput.value;
+      fromInput.value = toInput.value;
+      toInput.value = fromValue;
+    });
+    airportLookupStatus.textContent = 'To and from locations swapped.';
+  });
+}
+
+const AIRPORT_CITY_NAMES = {
+  ORD:'Chicago',
+  YUL:'Montréal',
+  BCN:'Barcelona',
+  ATH:'Athens',
+  MUC:'Munich',
+  MLI:'Moline'
+};
+
+function normalizeFlightCityNames(flights){
+  return Array.from(flights || []).map(leg=>({
+    ...leg,
+    from: AIRPORT_CITY_NAMES[String(leg.fromAirportCode || '').toUpperCase()] || leg.from,
+    to: AIRPORT_CITY_NAMES[String(leg.toAirportCode || '').toUpperCase()] || leg.to
+  }));
+}
+
 function airportDisplayName(result, fallbackCode){
+  if(AIRPORT_CITY_NAMES[fallbackCode]) return AIRPORT_CITY_NAMES[fallbackCode];
   const address = result.address || {};
   return address.city || address.town || address.municipality ||
     address.county || result.name || `${fallbackCode} Airport`;
@@ -777,17 +1088,34 @@ function renderFlightsList(){
   flights.forEach((f,idx)=>{
     const li = document.createElement('li');
     const dateLabel = f.endDate ? (`[${f.date || 'TBD'} - ${f.endDate}] `) : (f.date ? (`[${f.date}] `) : '');
-    li.textContent = `${dateLabel}${f.from} → ${f.to}  (${f.type || 'flight'})`;
-    const edit = document.createElement('button'); edit.textContent='Edit'; edit.style.marginLeft='8px';
+    const description = document.createElement('span');
+    description.className = 'flight-list-description';
+    description.textContent = `${dateLabel}${f.from} → ${f.to}  (${f.type || 'flight'})`;
+    const actions = document.createElement('span');
+    actions.className = 'flight-list-actions';
+    const edit = document.createElement('button'); edit.textContent='Edit';
     edit.addEventListener('click',()=>{ populateFormForEdit(idx); });
-    const del = document.createElement('button'); del.textContent='Delete'; del.style.marginLeft='8px';
+    const duplicate = document.createElement('button'); duplicate.textContent='Duplicate';
+    duplicate.addEventListener('click',()=>{
+      const flights = loadFlights();
+      const copy = JSON.parse(JSON.stringify(flights[idx]));
+      flights.splice(idx + 1, 0, copy);
+      saveFlights(flights);
+      renderFlightsList();
+      renderFlights();
+    });
+    const del = document.createElement('button'); del.textContent='Delete';
     del.addEventListener('click',()=>{ const flights = loadFlights(); flights.splice(idx,1); saveFlights(flights); renderFlightsList(); renderFlights(); });
-    li.appendChild(edit);
-    li.appendChild(del);
+    actions.appendChild(edit);
+    actions.appendChild(duplicate);
+    actions.appendChild(del);
+    li.appendChild(description);
+    li.appendChild(actions);
     flightsList.appendChild(li);
   });
 }
 renderFlightsList();
+renderCityUpcoming();
 
 function populateFormForEdit(idx){
   const flights = loadFlights();
@@ -798,6 +1126,7 @@ function populateFormForEdit(idx){
   flightForm.elements['toAirportCode'].value = f.toAirportCode || '';
   flightForm.elements['type'].value = f.type || 'flight';
   flightForm.elements['date'].value = f.date || '';
+  flightForm.elements['time'].value = f.time || '';
   flightForm.elements['endDate'].value = f.endDate || '';
   flightForm.elements['fromCoords'].value = f.fromCoords.join(',');
   flightForm.elements['toCoords'].value = f.toCoords.join(',');
@@ -819,12 +1148,13 @@ flightForm.addEventListener('submit', e=>{
   const toAirportCode = String(fd.get('toAirportCode') || '').trim().toUpperCase();
   const type = fd.get('type') || 'flight';
   const date = fd.get('date') || '';
+  const time = fd.get('time') || '';
   const endDate = fd.get('endDate') || '';
   const fromCoords = fd.get('fromCoords').split(',').map(s=>parseFloat(s.trim()));
   const toCoords = fd.get('toCoords').split(',').map(s=>parseFloat(s.trim()));
   if(fromCoords.length!==2||toCoords.length!==2||fromCoords.some(isNaN)||toCoords.some(isNaN)){ alert('Please enter valid coordinates.'); return; }
   const flights = loadFlights();
-  const obj = {from,to,fromAirportCode,toAirportCode,type,date,endDate,fromCoords,toCoords};
+  const obj = {from,to,fromAirportCode,toAirportCode,type,date,time,endDate,fromCoords,toCoords};
   if(editingIndex!==null){ flights[editingIndex] = obj; editingIndex = null; submitBtn.textContent='Add'; cancelBtn.style.display='none'; }
   else { flights.push(obj); }
   saveFlights(flights);
@@ -833,64 +1163,49 @@ flightForm.addEventListener('submit', e=>{
   flightForm.reset();
 });
 
-// If the page loads with map hash, initialize
-if(location.hash==='#map'){ showTab('map'); }
+// Download and upload travel paths as a repository-friendly JSON file.
+const downloadFlightsBtn = document.getElementById('downloadFlightsBtn');
+const uploadFlightsBtn = document.getElementById('uploadFlightsBtn');
+const uploadFlightsInput = document.getElementById('uploadFlightsInput');
 
-// Backup / Restore to remote server
-async function backupToServer(){
-  const url = prompt('Enter backup server base URL (e.g. http://localhost:3000)');
-  if(!url) return;
-  const key = prompt('Enter backup key');
-  if(key===null) return;
-  const payload = loadFlights();
-  try{
-    const res = await fetch(url.replace(/\/$/, '') + '/backup', {
-      method: 'POST', headers: {'Content-Type':'application/json','x-backup-key': key}, body: JSON.stringify(payload)
-    });
-    if(res.ok) alert('Backup saved to server'); else { const txt=await res.text(); alert('Backup failed: '+txt); }
-  }catch(e){ alert('Backup failed: '+e.message); }
+function isValidFlight(item){
+  const validCoords = coords => Array.isArray(coords) && coords.length===2 && coords.every(Number.isFinite);
+  return item && typeof item.from==='string' && typeof item.to==='string' &&
+    validCoords(item.fromCoords) && validCoords(item.toCoords);
 }
 
-async function restoreFromServer(){
-  const url = prompt('Enter backup server base URL (e.g. http://localhost:3000)');
-  if(!url) return;
-  const key = prompt('Enter backup key');
-  if(key===null) return;
-  try{
-    const res = await fetch(url.replace(/\/$/, '') + '/backup', {headers:{'x-backup-key': key}});
-    if(!res.ok){ const txt=await res.text(); alert('Restore failed: '+txt); return; }
-    const data = await res.json();
-    if(!Array.isArray(data)) { alert('Restore failed: invalid data'); return; }
-    saveFlights(data);
-    renderFlights(); renderFlightsList(); renderTimeline(data);
-    alert('Restore complete');
-  }catch(e){ alert('Restore failed: '+e.message); }
+if(downloadFlightsBtn){
+  downloadFlightsBtn.addEventListener('click', ()=>{
+    const blob = new Blob([JSON.stringify(loadFlights(), null, 2) + '\n'], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'flights.json';
+    link.click();
+    URL.revokeObjectURL(url);
+  });
 }
 
-// Server URL/key management (store in localStorage for editor convenience)
-function getServerConfig(){
-  try{ return JSON.parse(localStorage.getItem('serverConfig')||'{}'); }catch(e){ return {}; }
-}
-function setServerConfig(cfg){ localStorage.setItem('serverConfig', JSON.stringify(cfg||{})); updateServerInfoUI(); }
-function updateServerInfoUI(){ const info = document.getElementById('serverInfo'); if(!info) return; const cfg=getServerConfig(); info.textContent = cfg.url ? (`Server: ${cfg.url}`) : 'Server: (not set)'; }
-
-function promptServerSettings(){
-  const cfg = getServerConfig()||{};
-  const url = prompt('Backup server base URL', cfg.url||'http://localhost:3000');
-  if(url===null) return;
-  const key = prompt('Backup key (will be saved locally)', cfg.key||'');
-  if(key===null) return;
-  setServerConfig({url:url.replace(/\/$/,'') , key});
-}
-
-async function publishToServer(){
-  const cfg = getServerConfig();
-  if(!cfg || !cfg.url){ alert('Server not configured — click Server... and enter URL/key'); return; }
-  const payload = loadFlights();
-  try{
-    const res = await fetch(cfg.url + '/publish', {method:'POST', headers:{'Content-Type':'application/json','x-backup-key':cfg.key||''}, body: JSON.stringify(payload)});
-    if(res.ok) alert('Published successfully'); else { const txt=await res.text(); alert('Publish failed: '+txt); }
-  }catch(e){ alert('Publish failed: '+e.message); }
+if(uploadFlightsBtn && uploadFlightsInput){
+  uploadFlightsBtn.addEventListener('click', ()=>uploadFlightsInput.click());
+  uploadFlightsInput.addEventListener('change', async ()=>{
+    const file = uploadFlightsInput.files && uploadFlightsInput.files[0];
+    if(!file) return;
+    try{
+      const flights = JSON.parse(await file.text());
+      if(!Array.isArray(flights) || !flights.every(isValidFlight)){
+        throw new Error('The file must contain a valid array of travel paths.');
+      }
+      saveFlights(flights);
+      renderFlightsList();
+      renderFlights();
+      alert(`Uploaded ${flights.length} travel path${flights.length===1 ? '' : 's'}.`);
+    }catch(error){
+      alert(`Upload failed: ${error.message}`);
+    }finally{
+      uploadFlightsInput.value = '';
+    }
+  });
 }
 
 // Postcards
@@ -1155,3 +1470,13 @@ document.addEventListener('keydown', (e)=>{
 loadPostcardCovers().then(()=>{});
 renderPostcardsEditorList();
 renderPostcardsList();
+
+// Load repository travel data, then open Home unless a public page was linked directly.
+loadFlightsFromRepository()
+  .then(()=>renderFlightsList())
+  .catch(error=>console.warn(error.message))
+  .finally(()=>{
+    const requestedTab = location.hash.replace('#', '');
+    const publicTabs = ['home', 'map', 'barcelona', 'athens', 'more'];
+    activateTab(publicTabs.includes(requestedTab) ? requestedTab : 'home');
+  });
