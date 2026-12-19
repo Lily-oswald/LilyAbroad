@@ -374,6 +374,7 @@ function loadFlights(){
 function saveFlights(flights){
   localStorage.setItem('flights', JSON.stringify(sortFlightsChronologically(normalizeFlightCityNames(flights))));
   renderCityUpcoming();
+  renderCountryTracker();
 }
 
 function formatCityPlanDate(date, time){
@@ -1019,12 +1020,151 @@ const AIRPORT_CITY_NAMES = {
   MLI:'Moline'
 };
 
+const AIRPORT_COUNTRIES = {
+  ORD:null, MLI:null, YUL:null,
+  BCN:{code:'ES', name:'Spain', flag:'🇪🇸'},
+  ATH:{code:'GR', name:'Greece', flag:'🇬🇷'},
+  MUC:{code:'DE', name:'Germany', flag:'🇩🇪'},
+  CDG:{code:'FR', name:'France', flag:'🇫🇷'}, ORY:{code:'FR', name:'France', flag:'🇫🇷'},
+  FCO:{code:'IT', name:'Italy', flag:'🇮🇹'}, MXP:{code:'IT', name:'Italy', flag:'🇮🇹'},
+  LIS:{code:'PT', name:'Portugal', flag:'🇵🇹'},
+  LHR:{code:'GB', name:'United Kingdom', flag:'🇬🇧'}, LGW:{code:'GB', name:'United Kingdom', flag:'🇬🇧'},
+  DUB:{code:'IE', name:'Ireland', flag:'🇮🇪'},
+  AMS:{code:'NL', name:'Netherlands', flag:'🇳🇱'},
+  BRU:{code:'BE', name:'Belgium', flag:'🇧🇪'},
+  ZRH:{code:'CH', name:'Switzerland', flag:'🇨🇭'},
+  VIE:{code:'AT', name:'Austria', flag:'🇦🇹'},
+  PRG:{code:'CZ', name:'Czechia', flag:'🇨🇿'},
+  CPH:{code:'DK', name:'Denmark', flag:'🇩🇰'},
+  KEF:{code:'IS', name:'Iceland', flag:'🇮🇸'}
+};
+
+const COUNTRY_TRACKER_EXCLUDED_ARRIVALS = new Set([
+  'MUC|2027-03-27'
+]);
+
+const COUNTRY_DETAILS = {
+  AT:{name:'Austria',flag:'🇦🇹'}, BE:{name:'Belgium',flag:'🇧🇪'}, HR:{name:'Croatia',flag:'🇭🇷'},
+  CZ:{name:'Czechia',flag:'🇨🇿'}, DK:{name:'Denmark',flag:'🇩🇰'}, FR:{name:'France',flag:'🇫🇷'},
+  DE:{name:'Germany',flag:'🇩🇪'}, GR:{name:'Greece',flag:'🇬🇷'}, IS:{name:'Iceland',flag:'🇮🇸'},
+  IE:{name:'Ireland',flag:'🇮🇪'}, IT:{name:'Italy',flag:'🇮🇹'}, NL:{name:'Netherlands',flag:'🇳🇱'},
+  MA:{name:'Morocco',flag:'🇲🇦'},
+  NO:{name:'Norway',flag:'🇳🇴'}, PT:{name:'Portugal',flag:'🇵🇹'}, ES:{name:'Spain',flag:'🇪🇸'},
+  SE:{name:'Sweden',flag:'🇸🇪'}, CH:{name:'Switzerland',flag:'🇨🇭'}, TR:{name:'Türkiye',flag:'🇹🇷'},
+  GB:{name:'United Kingdom',flag:'🇬🇧'}
+};
+
+const PLANNED_COUNTRIES_KEY = 'plannedCountries';
+
+function loadPlannedCountries(){
+  try{
+    const items = JSON.parse(localStorage.getItem(PLANNED_COUNTRIES_KEY) || '[]');
+    return Array.isArray(items) ? items : [];
+  }catch(e){ return []; }
+}
+
+function savePlannedCountries(items){
+  localStorage.setItem(PLANNED_COUNTRIES_KEY, JSON.stringify(items || []));
+  renderPlannedCountriesList();
+  renderCountryTracker();
+}
+
+async function loadPlannedCountriesFromRepository(){
+  if(localStorage.getItem(PLANNED_COUNTRIES_KEY)!==null){
+    return loadPlannedCountries();
+  }
+  const response = await fetch('countries.json', {cache:'no-store'});
+  if(!response.ok) throw new Error(`Unable to load countries.json (${response.status})`);
+  const items = await response.json();
+  if(!Array.isArray(items)) throw new Error('countries.json must contain a list');
+  savePlannedCountries(items);
+  return items;
+}
+
 function normalizeFlightCityNames(flights){
   return Array.from(flights || []).map(leg=>({
     ...leg,
     from: AIRPORT_CITY_NAMES[String(leg.fromAirportCode || '').toUpperCase()] || leg.from,
     to: AIRPORT_CITY_NAMES[String(leg.toAirportCode || '').toUpperCase()] || leg.to
   }));
+}
+
+function renderCountryTracker(){
+  const container = document.getElementById('countryTracker');
+  if(!container) return;
+  const arrivals = new Map();
+  loadFlights().forEach(leg=>{
+    const airportCode = String(leg.toAirportCode || '').toUpperCase();
+    if(COUNTRY_TRACKER_EXCLUDED_ARRIVALS.has(`${airportCode}|${leg.date || ''}`)) return;
+    const country = AIRPORT_COUNTRIES[airportCode];
+    if(!country) return;
+    const current = arrivals.get(country.code);
+    if(!current || String(leg.date || '').localeCompare(String(current.date || '')) < 0){
+      arrivals.set(country.code, {country, date:leg.date || '', city:leg.to || ''});
+    }
+  });
+  loadPlannedCountries().forEach(item=>{
+    const code = String(item.countryCode || '').toUpperCase();
+    const details = COUNTRY_DETAILS[code];
+    if(!details || arrivals.has(code)) return;
+    arrivals.set(code, {country:{code,...details}, date:'', city:item.city || ''});
+  });
+  container.innerHTML = '';
+  const now = new Date();
+  const today = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
+  Array.from(arrivals.values()).sort((a,b)=>{
+    if(!a.date && b.date) return 1;
+    if(a.date && !b.date) return -1;
+    return String(a.date).localeCompare(String(b.date));
+  }).forEach(arrival=>{
+    const visited = Boolean(arrival.date && arrival.date < today);
+    const card = document.createElement('article');
+    card.className = `country-tracker-card ${visited ? 'visited' : 'upcoming'}`;
+    const flag = document.createElement('div');
+    flag.className = 'country-tracker-flag';
+    flag.setAttribute('aria-hidden', 'true');
+    flag.textContent = arrival.country.flag;
+    const details = document.createElement('div');
+    const title = document.createElement('h4');
+    title.textContent = arrival.country.name;
+    const status = document.createElement('p');
+    status.textContent = `${visited ? 'Visited' : 'Upcoming'} · ${arrival.date ? formatCityPlanDate(arrival.date, '') : 'TBD'}${arrival.city ? ` · ${arrival.city}` : ''}`;
+    details.append(title, status);
+    card.append(flag, details);
+    container.appendChild(card);
+  });
+  if(arrivals.size===0){
+    container.innerHTML = '<div class="city-empty-state">Add an international destination to begin tracking countries.</div>';
+  }
+}
+
+function renderPlannedCountriesList(){
+  const list = document.getElementById('plannedCountriesList');
+  if(!list) return;
+  const items = loadPlannedCountries();
+  list.innerHTML = '';
+  items.forEach((item, index)=>{
+    const details = COUNTRY_DETAILS[String(item.countryCode || '').toUpperCase()];
+    if(!details) return;
+    const row = document.createElement('li');
+    const label = document.createElement('span');
+    label.textContent = `${details.flag} ${details.name}${item.city ? ` · ${item.city}` : ''} · TBD`;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Remove';
+    remove.addEventListener('click', ()=>{
+      const next = loadPlannedCountries();
+      next.splice(index, 1);
+      savePlannedCountries(next);
+    });
+    row.append(label, remove);
+    list.appendChild(row);
+  });
+  if(items.length===0){
+    const empty = document.createElement('li');
+    empty.textContent = 'No TBD countries added yet.';
+    list.appendChild(empty);
+  }
 }
 
 function airportDisplayName(result, fallbackCode){
@@ -1116,6 +1256,7 @@ function renderFlightsList(){
 }
 renderFlightsList();
 renderCityUpcoming();
+renderCountryTracker();
 
 function populateFormForEdit(idx){
   const flights = loadFlights();
@@ -1207,6 +1348,92 @@ if(uploadFlightsBtn && uploadFlightsInput){
     }
   });
 }
+
+const plannedCountryForm = document.getElementById('plannedCountryForm');
+const plannedCountrySearch = document.getElementById('plannedCountrySearch');
+const downloadCountriesBtn = document.getElementById('downloadCountriesBtn');
+const uploadCountriesBtn = document.getElementById('uploadCountriesBtn');
+const uploadCountriesInput = document.getElementById('uploadCountriesInput');
+
+function isValidPlannedCountry(item){
+  return item && COUNTRY_DETAILS[String(item.countryCode || '').toUpperCase()] &&
+    (item.city===undefined || typeof item.city==='string');
+}
+
+if(plannedCountrySearch && plannedCountryForm){
+  const countrySelect = plannedCountryForm.elements.countryCode;
+  plannedCountrySearch.addEventListener('input', ()=>{
+    const query = plannedCountrySearch.value.trim().toLowerCase();
+    Array.from(countrySelect.options).forEach((option, index)=>{
+      if(index===0){
+        option.hidden = false;
+        return;
+      }
+      option.hidden = Boolean(query && !option.textContent.toLowerCase().includes(query));
+    });
+    const matches = Array.from(countrySelect.options).filter((option, index)=>index>0 && !option.hidden);
+    if(matches.length===1) countrySelect.value = matches[0].value;
+    else if(query) countrySelect.value = '';
+  });
+}
+
+if(plannedCountryForm){
+  plannedCountryForm.addEventListener('submit', event=>{
+    event.preventDefault();
+    const data = new FormData(plannedCountryForm);
+    const countryCode = String(data.get('countryCode') || '').toUpperCase();
+    const city = String(data.get('city') || '').trim();
+    if(!COUNTRY_DETAILS[countryCode]) return;
+    const items = loadPlannedCountries();
+    const existing = items.find(item=>String(item.countryCode || '').toUpperCase()===countryCode);
+    if(existing){
+      existing.city = city || existing.city || '';
+    }else{
+      items.push({countryCode, city});
+    }
+    savePlannedCountries(items);
+    plannedCountryForm.reset();
+    Array.from(plannedCountryForm.elements.countryCode.options).forEach(option=>{ option.hidden = false; });
+  });
+}
+
+if(downloadCountriesBtn){
+  downloadCountriesBtn.addEventListener('click', ()=>{
+    const blob = new Blob([JSON.stringify(loadPlannedCountries(), null, 2) + '\n'], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'countries.json';
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+}
+
+if(uploadCountriesBtn && uploadCountriesInput){
+  uploadCountriesBtn.addEventListener('click', ()=>uploadCountriesInput.click());
+  uploadCountriesInput.addEventListener('change', async ()=>{
+    const file = uploadCountriesInput.files && uploadCountriesInput.files[0];
+    if(!file) return;
+    try{
+      const items = JSON.parse(await file.text());
+      if(!Array.isArray(items) || !items.every(isValidPlannedCountry)){
+        throw new Error('The file must contain a valid list of planned countries.');
+      }
+      const normalized = items.map(item=>({
+        countryCode:String(item.countryCode).toUpperCase(),
+        city:String(item.city || '').trim()
+      }));
+      savePlannedCountries(normalized);
+      alert(`Uploaded ${normalized.length} planned countr${normalized.length===1 ? 'y' : 'ies'}.`);
+    }catch(error){
+      alert(`Upload failed: ${error.message}`);
+    }finally{
+      uploadCountriesInput.value = '';
+    }
+  });
+}
+
+renderPlannedCountriesList();
 
 // Postcards
 const postcardForm = document.getElementById('postcardForm');
@@ -1472,9 +1699,18 @@ renderPostcardsEditorList();
 renderPostcardsList();
 
 // Load repository travel data, then open Home unless a public page was linked directly.
-loadFlightsFromRepository()
-  .then(()=>renderFlightsList())
-  .catch(error=>console.warn(error.message))
+Promise.allSettled([
+  loadFlightsFromRepository(),
+  loadPlannedCountriesFromRepository()
+])
+  .then(results=>{
+    results.forEach(result=>{
+      if(result.status==='rejected') console.warn(result.reason && result.reason.message);
+    });
+    renderFlightsList();
+    renderPlannedCountriesList();
+    renderCountryTracker();
+  })
   .finally(()=>{
     const requestedTab = location.hash.replace('#', '');
     const publicTabs = ['home', 'map', 'barcelona', 'athens', 'more'];

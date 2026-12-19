@@ -101,6 +101,11 @@
         <div class="map-bottom-bar">
           <div class="transport-display">Now playing: <span id="currentTransport" aria-live="polite">—</span></div>
           <input id="progressSlider" type="range" min="0" max="100" value="0">
+          <label class="speed-control" for="speedSlider">
+            Speed
+            <input id="speedSlider" type="range" min="0.5" max="5" step="0.5" value="1" aria-label="Map playback speed">
+            <output id="speedValue" for="speedSlider">1×</output>
+          </label>
         </div>
       </div>
       <!-- Timeline below the map -->
@@ -244,6 +249,7 @@
         <button type="button" class="more-subnav-button active" data-more-section="food">Food</button>
         <button type="button" class="more-subnav-button" data-more-section="coffee">Coffee</button>
         <button type="button" class="more-subnav-button" data-more-section="trips">Trips</button>
+        <button type="button" class="more-subnav-button" data-more-section="countries">Countries</button>
       </nav>
 
       <section id="more-food" class="more-subpage active" data-more-panel="food">
@@ -277,6 +283,17 @@
           <article class="more-entry-placeholder">Weekend adventure coming soon</article>
           <article class="more-entry-placeholder">Travel photo journal coming soon</article>
         </div>
+      </section>
+
+      <section id="more-countries" class="more-subpage" data-more-panel="countries">
+        <div class="more-subpage-intro">
+          <span>04</span><div><h3>Country Tracker</h3></div>
+        </div>
+        <div class="country-tracker-legend" aria-label="Country tracker legend">
+          <span><i class="country-legend-dot upcoming"></i>Upcoming</span>
+          <span><i class="country-legend-dot visited"></i>Visited</span>
+        </div>
+        <div id="countryTracker" class="country-tracker" aria-live="polite"></div>
       </section>
     </section>
 
@@ -356,6 +373,48 @@
         <div class="airport-data-credit">Airport lookup data © OpenStreetMap contributors</div>
         <h3>Saved Travel Paths</h3>
         <ul id="flightsList"></ul>
+        <section class="planned-country-editor">
+          <h3>Planned Countries — Date TBD</h3>
+          <p>Add countries you know you’ll visit before transportation or dates are finalized.</p>
+          <div class="planned-country-actions">
+            <button id="downloadCountriesBtn" type="button">Download countries.json</button>
+            <button id="uploadCountriesBtn" type="button">Upload countries.json</button>
+            <input id="uploadCountriesInput" type="file" accept="application/json,.json" hidden>
+          </div>
+          <form id="plannedCountryForm">
+            <label>Search countries:
+              <input id="plannedCountrySearch" type="search" placeholder="Type a country name" autocomplete="off">
+            </label>
+            <label>Country:
+              <select name="countryCode" required>
+                <option value="">Choose a country</option>
+                <option value="AT">Austria</option>
+                <option value="BE">Belgium</option>
+                <option value="HR">Croatia</option>
+                <option value="CZ">Czechia</option>
+                <option value="DK">Denmark</option>
+                <option value="FR">France</option>
+                <option value="DE">Germany</option>
+                <option value="GR">Greece</option>
+                <option value="IS">Iceland</option>
+                <option value="IE">Ireland</option>
+                <option value="IT">Italy</option>
+                <option value="MA">Morocco</option>
+                <option value="NL">Netherlands</option>
+                <option value="NO">Norway</option>
+                <option value="PT">Portugal</option>
+                <option value="ES">Spain</option>
+                <option value="SE">Sweden</option>
+                <option value="CH">Switzerland</option>
+                <option value="TR">Türkiye</option>
+                <option value="GB">United Kingdom</option>
+              </select>
+            </label>
+            <label>City or note (optional): <input name="city" placeholder="e.g. Dublin"></label>
+            <button type="submit">Add as TBD</button>
+          </form>
+          <ul id="plannedCountriesList"></ul>
+        </section>
       </div>
     </section>
   </main>

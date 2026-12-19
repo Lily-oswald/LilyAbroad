@@ -68,6 +68,19 @@ body,html{height:100%;margin:0;font-family:Montserrat,system-ui,Arial}
 .more-subpage-intro p{margin:5px 0 0;color:#6b5042;line-height:1.55}
 .more-entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .more-entry-placeholder{min-height:230px;display:grid;place-items:end start;padding:20px;border:1px dashed rgba(98,62,42,.3);border-radius:12px;background:linear-gradient(145deg,rgba(189,131,113,.12),rgba(98,62,42,.06));color:#6b5042;font-size:14px;letter-spacing:.5px}
+.country-tracker-legend{display:flex;gap:18px;margin:4px 0 18px;color:#6b5042;font-size:12px}
+.country-tracker-legend span{display:flex;align-items:center;gap:7px}
+.country-legend-dot{width:12px;height:12px;border-radius:50%}
+.country-legend-dot.upcoming{background:var(--brown-2)}
+.country-legend-dot.visited{background:#68866d}
+.country-tracker{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.country-tracker-card{display:flex;align-items:center;gap:14px;padding:18px;border-radius:12px;border:1px solid transparent;transition:background .2s ease,color .2s ease}
+.country-tracker-card.upcoming{background:rgba(189,131,113,.13);border-color:rgba(189,131,113,.25)}
+.country-tracker-card.visited{background:#68866d;color:white;border-color:#58755d}
+.country-tracker-flag{font-size:36px;line-height:1}
+.country-tracker-card h4{margin:0 0 5px;font-size:19px}
+.country-tracker-card.upcoming h4{color:var(--brown-1)}
+.country-tracker-card p{margin:0;font-size:12px;line-height:1.45}
 @media(max-width:700px){
   .more-page{padding:34px 16px 54px}
   .more-subnav{overflow-x:auto}
@@ -153,6 +166,11 @@ body,html{height:100%;margin:0;font-family:Montserrat,system-ui,Arial}
 .airport-lookup-row button{flex:0 0 auto}
 .airport-lookup-status{flex-basis:100%;min-height:1.2em;font-size:13px;color:var(--brown-1)}
 .airport-data-credit{margin-top:4px;font-size:11px;color:#7a5b4b}
+.planned-country-editor{margin-top:34px;padding-top:24px;border-top:1px solid rgba(98,62,42,.18)}
+.planned-country-editor>p{color:#6b5042;font-size:13px}
+.planned-country-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.planned-country-editor select{padding:8px;border:1px solid #ccc;border-radius:4px;background:white;font:inherit}
+#plannedCountriesList li{display:flex;align-items:center;justify-content:space-between;gap:12px}
 
 .map-bottom-bar{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(255,250,245,0.9);padding:8px;border-radius:8px;display:flex;align-items:center;gap:12px;z-index:1000}
 .map-bottom-bar input[type=range]{flex:1}
