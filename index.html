@@ -160,10 +160,36 @@
                 <img src="assets/barcelona/aparto-pallars-bathroom.webp" alt="Aparto Pallars bathroom with a glass shower, sink, and mirrored cabinet" loading="lazy">
                 <figcaption>Private bathroom</figcaption>
               </figure>
+              <figure class="housing-photo">
+                <img src="assets/barcelona/aparto-pallars-pool.webp" alt="Outdoor swimming pool and sun terrace at Aparto Pallars" loading="lazy">
+                <figcaption>Outdoor pool and terrace</figcaption>
+              </figure>
+              <figure class="housing-photo">
+                <img src="assets/barcelona/aparto-pallars-study-lounge.webp" alt="Bright shared study lounge with tables, seating, and plants at Aparto Pallars" loading="lazy">
+                <figcaption>Shared study and lounge space</figcaption>
+              </figure>
             </div>
           </section>
           <section class="city-journal-card city-journal-wide">
-            <div class="city-section-heading"><span>03</span><h4>What I’m Learning</h4></div>
+            <div class="city-section-heading"><span>03</span><h4>Send Me a Letter</h4></div>
+            <div class="mailing-card">
+              <div>
+                <p class="mailing-card-intro">Letters and postcards can reach me in Barcelona at:</p>
+                <address id="barcelonaMailingAddress">
+                  <strong>Lily Oswald</strong><br>
+                  CIEE Barcelona<br>
+                  Carrer de la Diputació 279, Entresuelo 2<br>
+                  08007 Barcelona, Spain
+                </address>
+              </div>
+              <div class="mailing-card-action">
+                <button id="copyMailingAddress" type="button">Copy mailing address</button>
+                <span id="copyMailingStatus" aria-live="polite"></span>
+              </div>
+            </div>
+          </section>
+          <section class="city-journal-card city-journal-wide">
+            <div class="city-section-heading"><span>04</span><h4>What I’m Learning</h4></div>
             <div class="course-list">
               <article class="course-card">
                 <div class="course-time">MON / TUE / THU · 9:30 AM–12:00 PM</div>
@@ -178,7 +204,7 @@
             </div>
           </section>
           <section class="city-journal-card city-journal-wide">
-            <div class="city-section-heading"><span>04</span><h4>City Adventures</h4></div>
+            <div class="city-section-heading"><span>05</span><h4>City Adventures</h4></div>
             <div class="city-gallery" data-city-gallery="barcelona">
               <div class="city-photo-placeholder">Adventure photos coming soon</div>
               <div class="city-photo-placeholder">Food and favorites coming soon</div>
@@ -186,7 +212,7 @@
             </div>
           </section>
           <section class="city-journal-card city-journal-wide">
-            <div class="city-section-heading"><span>05</span><h4>Recent Updates</h4></div>
+            <div class="city-section-heading"><span>06</span><h4>Recent Updates</h4></div>
             <div class="city-empty-state">New journal entries will appear here with the latest update first.</div>
           </section>
         </div>
@@ -250,6 +276,7 @@
         <button type="button" class="more-subnav-button" data-more-section="coffee">Coffee</button>
         <button type="button" class="more-subnav-button" data-more-section="trips">Trips</button>
         <button type="button" class="more-subnav-button" data-more-section="countries">Countries</button>
+        <button type="button" class="more-subnav-button" data-more-section="games">Games</button>
       </nav>
 
       <section id="more-food" class="more-subpage active" data-more-panel="food">
@@ -294,6 +321,49 @@
           <span><i class="country-legend-dot visited"></i>Visited</span>
         </div>
         <div id="countryTracker" class="country-tracker" aria-live="polite"></div>
+      </section>
+
+      <section id="more-games" class="more-subpage" data-more-panel="games">
+        <div class="more-subpage-intro">
+          <span>05</span><div><h3>Travel Games</h3><p>Test your city knowledge or see whether your suitcase is ready for Europe.</p></div>
+        </div>
+        <div class="game-picker" role="tablist" aria-label="Choose a travel game">
+          <button type="button" class="game-picker-button active" data-game="destination">Guess the Destination</button>
+          <button type="button" class="game-picker-button" data-game="packing">Packing Challenge</button>
+        </div>
+
+        <div id="destinationGame" class="travel-game active" data-game-panel="destination">
+          <div class="destination-visual" id="destinationVisual">
+            <div class="destination-visual-copy"><span id="destinationEmoji">✈️</span><p>Where in Europe?</p></div>
+          </div>
+          <div class="game-content">
+            <div class="game-status"><span id="destinationRound">Round 1 of 10</span><strong id="destinationScore">0 points</strong></div>
+            <p class="destination-clue" id="destinationClue"></p>
+            <div id="destinationOptions" class="destination-options"></div>
+            <p id="destinationFeedback" class="game-feedback" aria-live="polite"></p>
+            <button id="nextDestination" class="game-primary-button" type="button" hidden>Next city</button>
+          </div>
+        </div>
+
+        <div id="packingGame" class="travel-game" data-game-panel="packing">
+          <div class="packing-header">
+            <div><span class="game-eyebrow">Your trip</span><h4 id="packingDestination"></h4><p id="packingScenario"></p></div>
+            <button id="newPackingTrip" class="game-secondary-button" type="button">New trip</button>
+          </div>
+          <div class="packing-layout">
+            <div>
+              <h5>Choose what to pack</h5>
+              <div id="packingItems" class="packing-items"></div>
+            </div>
+            <aside class="suitcase-panel">
+              <div class="suitcase-weight"><span>Suitcase weight</span><strong><span id="packingWeight">0.0</span> / 20 kg</strong></div>
+              <div class="weight-meter"><span id="packingWeightBar"></span></div>
+              <div id="packingSummary" class="packing-summary">Your suitcase is empty.</div>
+              <button id="checkSuitcase" class="game-primary-button" type="button">Check my suitcase</button>
+              <p id="packingFeedback" class="game-feedback" aria-live="polite"></p>
+            </aside>
+          </div>
+        </div>
       </section>
     </section>
 
@@ -357,6 +427,8 @@
           <label>Type:
             <select name="type">
               <option value="flight">Flight</option>
+              <option value="drive">Car / Road Trip</option>
+              <option value="bus">Day Trip (Bus)</option>
               <option value="train">Train</option>
               <option value="boat">Boat</option>
             </select>

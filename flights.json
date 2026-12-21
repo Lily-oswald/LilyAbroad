@@ -106,5 +106,77 @@
       41.447721,
       -90.511466
     ]
+  },
+  {
+    "from": "Barcelona",
+    "to": "Girona",
+    "fromAirportCode": "",
+    "toAirportCode": "",
+    "type": "bus",
+    "date": "2027-01-08",
+    "time": "",
+    "endDate": "",
+    "fromCoords": [
+      41.3874,
+      2.1686
+    ],
+    "toCoords": [
+      41.9794,
+      2.8214
+    ]
+  },
+  {
+    "from": "Girona",
+    "to": "Barcelona",
+    "fromAirportCode": "",
+    "toAirportCode": "",
+    "type": "bus",
+    "date": "2027-01-08",
+    "time": "",
+    "endDate": "",
+    "fromCoords": [
+      41.9794,
+      2.8214
+    ],
+    "toCoords": [
+      41.3874,
+      2.1686
+    ]
+  },
+  {
+    "from": "Barcelona",
+    "to": "Palafrugell",
+    "fromAirportCode": "",
+    "toAirportCode": "",
+    "type": "drive",
+    "date": "2026-12-29",
+    "time": "",
+    "endDate": "",
+    "fromCoords": [
+      41.3874,
+      2.1686
+    ],
+    "toCoords": [
+      41.9174,
+      3.1631
+    ]
+  },
+  {
+    "from": "Palafrugell",
+    "to": "Barcelona",
+    "fromAirportCode": "",
+    "toAirportCode": "",
+    "type": "drive",
+    "date": "2027-01-02",
+    "time": "",
+    "endDate": "",
+    "fromCoords": [
+      41.9174,
+      3.1631
+    ],
+    "toCoords": [
+      41.3874,
+      2.1686
+    ]
   }
 ]

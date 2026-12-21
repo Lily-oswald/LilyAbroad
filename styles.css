@@ -6,8 +6,8 @@
 *{box-sizing:border-box}
 body,html{height:100%;margin:0;font-family:Montserrat,system-ui,Arial}
 .site-header{background:linear-gradient(90deg,var(--brown-1),var(--brown-2));color:var(--text-light);padding:20px 28px;position:relative;z-index:2000;min-height:72px}
-.nav-list{list-style:none;margin:0;padding:0;display:flex;gap:18px;justify-content:flex-end}
-.nav-list a{color:var(--text-light);text-decoration:none;letter-spacing:5px;font-family:Montserrat,system-ui,Arial;font-size:17px;text-transform:uppercase;padding:8px 10px;display:inline-block}
+.nav-list{list-style:none;margin:0;padding:0;display:flex;gap:11px;justify-content:flex-end}
+.nav-list a{color:var(--text-light);text-decoration:none;letter-spacing:3px;font-family:Montserrat,system-ui,Arial;font-size:14px;text-transform:uppercase;padding:7px 8px;display:inline-block}
 .nav-list a.active{font-weight:600}
 .mobile-nav{display:none}
 
@@ -81,10 +81,55 @@ body,html{height:100%;margin:0;font-family:Montserrat,system-ui,Arial}
 .country-tracker-card h4{margin:0 0 5px;font-size:19px}
 .country-tracker-card.upcoming h4{color:var(--brown-1)}
 .country-tracker-card p{margin:0;font-size:12px;line-height:1.45}
+.game-picker{display:flex;gap:10px;margin:10px 0 20px}
+.game-picker-button,.game-secondary-button{border:1px solid rgba(98,62,42,.28);border-radius:999px;background:white;color:var(--brown-1);padding:10px 16px;font:600 14px Montserrat,system-ui,sans-serif;cursor:pointer}
+.game-picker-button.active,.game-picker-button:hover{background:var(--brown-1);color:white}
+.travel-game{display:none;overflow:hidden;border:1px solid rgba(98,62,42,.16);border-radius:18px;background:#fffaf6;box-shadow:0 16px 36px rgba(98,62,42,.1)}
+.travel-game.active{display:block}
+#destinationGame.active{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(340px,1.1fr)}
+.destination-visual{min-height:440px;position:relative;display:grid;place-items:center;background:linear-gradient(145deg,#bd8371,#623e2a);background-position:center;background-size:cover;color:white;text-align:center}
+.destination-visual::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,31,24,.03),rgba(43,31,24,.42))}
+.destination-visual-copy{position:relative;z-index:1;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.destination-visual-copy span{font-size:72px}
+.destination-visual-copy p{margin:12px 0 0;text-transform:uppercase;letter-spacing:4px;font-weight:600}
+.game-content{padding:clamp(24px,5vw,48px)}
+.game-status{display:flex;justify-content:space-between;gap:16px;color:#6b5042;font-size:14px}
+.game-status strong{color:var(--brown-1)}
+.destination-clue{margin:34px 0 24px;color:#35271f;font-size:clamp(20px,2.5vw,28px);font-weight:600;line-height:1.45}
+.destination-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.destination-option{min-height:52px;border:1px solid rgba(98,62,42,.24);border-radius:10px;background:white;color:var(--brown-1);font:600 15px Montserrat,system-ui,sans-serif;cursor:pointer}
+.destination-option:hover:not(:disabled){border-color:var(--brown-1);background:rgba(189,131,113,.1)}
+.destination-option.correct{background:#68866d;border-color:#68866d;color:white}
+.destination-option.incorrect{background:#a95f57;border-color:#a95f57;color:white}
+.destination-option:disabled{cursor:default}
+.game-feedback{min-height:48px;margin:18px 0 10px;color:#5f493d;line-height:1.55}
+.game-primary-button{border:0;border-radius:9px;background:var(--brown-1);color:white;padding:12px 18px;font:600 14px Montserrat,system-ui,sans-serif;cursor:pointer}
+.packing-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:28px 30px;border-bottom:1px solid rgba(98,62,42,.12);background:linear-gradient(135deg,rgba(189,131,113,.16),rgba(98,62,42,.05))}
+.game-eyebrow{color:var(--brown-2);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.packing-header h4{margin:6px 0;color:var(--brown-1);font-size:28px}
+.packing-header p{margin:0;color:#6b5042;line-height:1.5}
+.packing-layout{display:grid;grid-template-columns:1.35fr .65fr;gap:28px;padding:30px}
+.packing-layout h5{margin:0 0 16px;color:var(--brown-1);font-size:19px}
+.packing-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.packing-item{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid rgba(98,62,42,.17);border-radius:10px;background:white;color:#49362c;cursor:pointer;text-align:left;font:500 14px Montserrat,system-ui,sans-serif}
+.packing-item.selected{border-color:var(--brown-2);background:rgba(189,131,113,.14)}
+.packing-item-icon{font-size:22px}.packing-item-copy{flex:1}.packing-item-weight{font-size:12px;color:#806455}
+.suitcase-panel{padding:22px;border-radius:13px;background:#f3e6dc;align-self:start}
+.suitcase-weight{display:flex;justify-content:space-between;gap:12px;color:#5f493d;font-size:13px}.suitcase-weight strong{color:var(--brown-1)}
+.weight-meter{height:10px;margin:12px 0 18px;overflow:hidden;border-radius:999px;background:rgba(98,62,42,.14)}
+.weight-meter span{display:block;width:0;height:100%;border-radius:inherit;background:#68866d;transition:width .2s ease,background .2s ease}
+.packing-summary{min-height:90px;margin-bottom:18px;color:#5f493d;font-size:14px;line-height:1.55}
 @media(max-width:700px){
   .more-page{padding:34px 16px 54px}
   .more-subnav{overflow-x:auto}
   .more-entry-grid{grid-template-columns:1fr}
+  .game-picker{overflow-x:auto}
+  .game-picker-button{white-space:nowrap}
+  #destinationGame.active{grid-template-columns:1fr}
+  .destination-visual{min-height:260px}
+  .destination-options,.packing-items{grid-template-columns:1fr}
+  .packing-layout{grid-template-columns:1fr;padding:20px}
+  .packing-header{padding:22px;flex-direction:column}
 }
 .city-page-intro{max-width:680px;font-size:17px}
 .city-journal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:30px}
@@ -120,6 +165,14 @@ body,html{height:100%;margin:0;font-family:Montserrat,system-ui,Arial}
 .housing-photo img{display:block;width:100%;height:360px;object-fit:cover}
 .housing-photo-wide img{height:min(52vw,520px)}
 .housing-photo figcaption{padding:10px 12px;color:var(--brown-1);font-size:13px;letter-spacing:1px}
+.mailing-card{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:24px;border-radius:12px;background:linear-gradient(135deg,rgba(189,131,113,.13),rgba(98,62,42,.06));border:1px solid rgba(98,62,42,.12)}
+.mailing-card-intro{margin:0 0 12px;color:#6b5042}
+.mailing-card address{color:#3b2b23;font-style:normal;font-size:16px;line-height:1.75}
+.mailing-card address strong{color:var(--brown-1);font-size:18px}
+.mailing-card-action{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:0 0 auto}
+.mailing-card-action button{border:0;border-radius:8px;background:var(--brown-1);color:white;padding:11px 15px;font:600 13px Montserrat,system-ui,sans-serif;cursor:pointer}
+.mailing-card-action button:hover{background:var(--brown-2)}
+#copyMailingStatus{min-height:1.2em;color:#68866d;font-size:12px}
 @media(max-width:700px){
   .city-page{padding:16px}
   .city-journal-grid{grid-template-columns:1fr}
@@ -131,6 +184,7 @@ body,html{height:100%;margin:0;font-family:Montserrat,system-ui,Arial}
   .housing-photo-wide{grid-column:auto}
   .housing-photo img,.housing-photo-wide img{height:auto;max-height:520px}
   .course-list{grid-template-columns:1fr}
+  .mailing-card{align-items:flex-start;flex-direction:column}
   .city-page-live{right:14px;bottom:14px;min-width:0;max-width:55%}
   .city-page-live-time{font-size:19px}
   .city-page-live-weather{font-size:11px}
@@ -147,6 +201,7 @@ body,html{height:100%;margin:0;font-family:Montserrat,system-ui,Arial}
 
 .flight-line{stroke:#8B5E4A}
 .drive-line{stroke:#C56A32}
+.bus-line{stroke:#B56A3B}
 .train-line{stroke:#4A6B8B}
 .boat-line{stroke:#2E8B57}
 

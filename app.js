@@ -111,6 +111,237 @@ document.querySelectorAll('[data-more-section]').forEach(button=>{
   });
 });
 
+// Travel games. Add an image path to any city entry when personal photos are ready.
+const DESTINATION_CITIES = [
+  {city:'Barcelona', country:'Spain', emoji:'🌴', clue:'This seaside city is known for Gaudí, a still-growing basilica, and streets where Catalan is spoken.', fact:'Barcelona’s Sagrada Família has been under construction since 1882.', image:'assets/images/barcelona-skyline.jpg', colors:['#c8765b','#3b7181']},
+  {city:'Athens', country:'Greece', emoji:'🏛️', clue:'An ancient hilltop citadel watches over this capital, where mythology and modern neighborhoods meet.', fact:'The Acropolis has overlooked Athens for more than 2,400 years.', image:'assets/images/athens-acropolis-wide.jpg', colors:['#ba8a59','#496f88']},
+  {city:'Paris', country:'France', emoji:'🗼', clue:'A wrought-iron tower, café terraces, and the River Seine define this city of arrondissements.', fact:'Paris is divided into 20 numbered arrondissements that spiral outward.', colors:['#8d6e77','#35465d']},
+  {city:'London', country:'United Kingdom', emoji:'🎡', clue:'Red buses, black cabs, royal palaces, and a famous clock tower line the Thames here.', fact:'More than 300 languages are spoken in London.', colors:['#8d4450','#344d64']},
+  {city:'Rome', country:'Italy', emoji:'🏟️', clue:'Ancient ruins, fountains, and plates of cacio e pepe fill this city built on seven hills.', fact:'Rome contains another country entirely within it: Vatican City.', colors:['#a96945','#6e513a']},
+  {city:'Amsterdam', country:'Netherlands', emoji:'🚲', clue:'Canals, narrow gabled houses, and more bicycles than residents make this capital easy to recognize.', fact:'Amsterdam has more than 1,200 bridges.', colors:['#a65d3f','#386f78']},
+  {city:'Lisbon', country:'Portugal', emoji:'🚋', clue:'Yellow trams climb steep tiled streets in this sunny capital beside the Tagus River.', fact:'Lisbon is one of the oldest capitals in Western Europe.', colors:['#c68a3f','#347784']},
+  {city:'Prague', country:'Czechia', emoji:'🏰', clue:'A medieval astronomical clock and a statue-lined bridge star in this storybook capital.', fact:'Prague’s astronomical clock was installed in 1410.', colors:['#7f594d','#475a71']},
+  {city:'Vienna', country:'Austria', emoji:'🎻', clue:'Imperial palaces, classical music, and elegant coffeehouses shape daily life in this capital.', fact:'Vienna’s coffeehouse culture is recognized by UNESCO.', colors:['#865b61','#4f6571']},
+  {city:'Dublin', country:'Ireland', emoji:'☘️', clue:'Colorful doors, literary history, and pubs filled with live music mark this capital on the River Liffey.', fact:'Dublin became a UNESCO City of Literature in 2010.', colors:['#40705b','#9a7041']},
+  {city:'Berlin', country:'Germany', emoji:'🐻', clue:'A famous Brandenburg gate and remnants of a once-dividing wall tell the story of this creative capital.', fact:'Berlin has more museums than rainy days in an average year.', colors:['#775f55','#3e5962']},
+  {city:'Copenhagen', country:'Denmark', emoji:'🧜‍♀️', clue:'Colorful harbor houses, bicycles, and a little mermaid welcome visitors to this Nordic capital.', fact:'Copenhagen’s Strøget is one of Europe’s longest pedestrian streets.', colors:['#b75f58','#397184']}
+];
+
+const PACKING_ITEMS = [
+  {id:'passport', name:'Passport & documents', icon:'🛂', weight:.2},
+  {id:'phone', name:'Phone & charger', icon:'📱', weight:.4},
+  {id:'medication', name:'Medication', icon:'💊', weight:.2},
+  {id:'shoes', name:'Walking shoes', icon:'👟', weight:1.1},
+  {id:'outfits', name:'Five outfits', icon:'👗', weight:4.5},
+  {id:'basics', name:'Socks & underwear', icon:'🧦', weight:.8},
+  {id:'pajamas', name:'Pajamas', icon:'🌙', weight:.7},
+  {id:'toiletries', name:'Toiletries', icon:'🧴', weight:1.3},
+  {id:'jacket', name:'Light jacket', icon:'🧥', weight:1.2},
+  {id:'raincoat', name:'Raincoat', icon:'🌧️', weight:.8},
+  {id:'swimsuit', name:'Swimsuit', icon:'👙', weight:.3},
+  {id:'sunscreen', name:'Sunscreen', icon:'☀️', weight:.3},
+  {id:'sunglasses', name:'Sunglasses', icon:'🕶️', weight:.2},
+  {id:'sunhat', name:'Sun hat', icon:'👒', weight:.2},
+  {id:'umbrella', name:'Compact umbrella', icon:'☂️', weight:.5},
+  {id:'scarf', name:'Warm scarf', icon:'🧣', weight:.4},
+  {id:'boots', name:'Winter boots', icon:'🥾', weight:1.8},
+  {id:'adapter', name:'Travel adapter', icon:'🔌', weight:.2},
+  {id:'camera', name:'Camera', icon:'📷', weight:1.4},
+  {id:'laptop', name:'Laptop', icon:'💻', weight:1.8},
+  {id:'battery', name:'Portable battery', icon:'🔋', weight:.3},
+  {id:'headphones', name:'Headphones', icon:'🎧', weight:.3},
+  {id:'books', name:'Three books', icon:'📚', weight:2.1},
+  {id:'journal', name:'Travel journal', icon:'📓', weight:.4},
+  {id:'daypack', name:'Small daypack', icon:'🎒', weight:.6},
+  {id:'bottle', name:'Reusable water bottle', icon:'💧', weight:.4},
+  {id:'sandals', name:'Sandals', icon:'🩴', weight:.7},
+  {id:'laundrybag', name:'Laundry bag', icon:'🧺', weight:.1},
+  {id:'hairdryer', name:'Hair dryer', icon:'💨', weight:1.5},
+  {id:'heels', name:'Two pairs of heels', icon:'👠', weight:1.7},
+  {id:'pillow', name:'Full-size pillow', icon:'🛏️', weight:2.4},
+  {id:'snacks', name:'Travel snacks', icon:'🍫', weight:.7}
+];
+
+const PACKING_SCENARIOS = [
+  {city:'Barcelona', detail:'7 sunny spring days · 64–72°F', required:['passport','phone','medication','shoes','outfits','basics','pajamas','toiletries','adapter'], helpful:['jacket','sunscreen','sunglasses','swimsuit','daypack']},
+  {city:'Athens', detail:'6 warm days with lots of walking · 68–78°F', required:['passport','phone','medication','shoes','outfits','basics','pajamas','toiletries','adapter'], helpful:['sunscreen','sunhat','bottle','sandals','daypack']},
+  {city:'London', detail:'5 cool, rainy days · 45–55°F', required:['passport','phone','medication','shoes','outfits','basics','pajamas','toiletries','adapter'], helpful:['raincoat','jacket','umbrella','scarf','battery']},
+  {city:'Reykjavík', detail:'5 winter days with wind and snow · 28–38°F', required:['passport','phone','medication','outfits','basics','pajamas','toiletries','adapter'], helpful:['boots','scarf','jacket','raincoat','battery']},
+  {city:'Lisbon', detail:'4 bright weekend days · 62–70°F', required:['passport','phone','medication','shoes','outfits','basics','pajamas','toiletries','adapter'], helpful:['jacket','sunscreen','camera','sunglasses','daypack']},
+  {city:'Paris', detail:'5 stylish spring days · 52–65°F', required:['passport','phone','medication','shoes','outfits','basics','pajamas','toiletries','adapter'], helpful:['jacket','umbrella','camera','journal','daypack']},
+  {city:'Rome', detail:'6 hot summer days · 75–88°F', required:['passport','phone','medication','shoes','outfits','basics','pajamas','toiletries','adapter'], helpful:['sunscreen','sunhat','bottle','sandals','sunglasses']},
+  {city:'Amsterdam', detail:'4 breezy days with possible rain · 50–62°F', required:['passport','phone','medication','shoes','outfits','basics','pajamas','toiletries','adapter'], helpful:['raincoat','umbrella','jacket','daypack','camera']},
+  {city:'Marrakech', detail:'5 warm, dry days · 72–86°F', required:['passport','phone','medication','shoes','outfits','basics','pajamas','toiletries','adapter'], helpful:['sunscreen','sunhat','bottle','sunglasses','daypack']},
+  {city:'Dublin', detail:'5 cool days with quick rain showers · 46–57°F', required:['passport','phone','medication','shoes','outfits','basics','pajamas','toiletries','adapter'], helpful:['raincoat','umbrella','jacket','scarf','journal']}
+];
+
+function shuffled(items){
+  const copy = [...items];
+  for(let i=copy.length-1;i>0;i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+let destinationQuestions = [];
+let destinationIndex = 0;
+let destinationPoints = 0;
+let destinationAnswered = false;
+let destinationFinished = false;
+
+function startDestinationGame(){
+  destinationQuestions = shuffled(DESTINATION_CITIES).slice(0, 10);
+  destinationIndex = 0;
+  destinationPoints = 0;
+  destinationFinished = false;
+  showDestinationQuestion();
+}
+
+function showDestinationQuestion(){
+  const question = destinationQuestions[destinationIndex];
+  const visual = document.getElementById('destinationVisual');
+  const nextButton = document.getElementById('nextDestination');
+  if(!question || !visual) return;
+  destinationAnswered = false;
+  visual.style.backgroundImage = question.image
+    ? `linear-gradient(180deg,rgba(43,31,24,.08),rgba(43,31,24,.5)), url("${question.image}")`
+    : `linear-gradient(145deg,${question.colors[0]},${question.colors[1]})`;
+  document.getElementById('destinationEmoji').textContent = question.emoji;
+  document.getElementById('destinationRound').textContent = `Round ${destinationIndex + 1} of ${destinationQuestions.length}`;
+  document.getElementById('destinationScore').textContent = `${destinationPoints} point${destinationPoints===1 ? '' : 's'}`;
+  document.getElementById('destinationClue').textContent = question.clue;
+  document.getElementById('destinationFeedback').textContent = '';
+  nextButton.hidden = true;
+  nextButton.textContent = destinationIndex===destinationQuestions.length-1 ? 'See final score' : 'Next city';
+  const alternatives = shuffled(DESTINATION_CITIES.filter(item=>item.city!==question.city)).slice(0, 3);
+  const options = shuffled([question, ...alternatives]);
+  const optionsContainer = document.getElementById('destinationOptions');
+  optionsContainer.innerHTML = '';
+  options.forEach(option=>{
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'destination-option';
+    button.textContent = `${option.city}, ${option.country}`;
+    button.addEventListener('click', ()=>answerDestination(button, option.city));
+    optionsContainer.appendChild(button);
+  });
+}
+
+function answerDestination(selectedButton, city){
+  if(destinationAnswered) return;
+  destinationAnswered = true;
+  const question = destinationQuestions[destinationIndex];
+  const correct = city===question.city;
+  if(correct) destinationPoints++;
+  document.querySelectorAll('.destination-option').forEach(button=>{
+    button.disabled = true;
+    if(button.textContent.startsWith(`${question.city},`)) button.classList.add('correct');
+  });
+  if(!correct) selectedButton.classList.add('incorrect');
+  document.getElementById('destinationScore').textContent = `${destinationPoints} point${destinationPoints===1 ? '' : 's'}`;
+  document.getElementById('destinationFeedback').textContent = `${correct ? 'Correct!' : `That was ${question.city}.`} ${question.fact}`;
+  document.getElementById('nextDestination').hidden = false;
+}
+
+const nextDestinationButton = document.getElementById('nextDestination');
+if(nextDestinationButton){
+  nextDestinationButton.addEventListener('click', ()=>{
+    if(destinationFinished){
+      startDestinationGame();
+      return;
+    }
+    if(destinationIndex < destinationQuestions.length-1){
+      destinationIndex++;
+      showDestinationQuestion();
+      return;
+    }
+    const feedback = document.getElementById('destinationFeedback');
+    feedback.textContent = `Final score: ${destinationPoints} out of ${destinationQuestions.length}. ${destinationPoints>=8 ? 'European city expert!' : destinationPoints>=5 ? 'Great travel instincts!' : 'Time for another trip around Europe!'}`;
+    nextDestinationButton.textContent = 'Play again';
+    destinationFinished = true;
+  });
+}
+
+let packingScenarioIndex = 0;
+let packedItems = new Set();
+
+function startPackingGame(useNext=false){
+  packingScenarioIndex = useNext ? (packingScenarioIndex + 1) % PACKING_SCENARIOS.length : Math.floor(Math.random() * PACKING_SCENARIOS.length);
+  packedItems = new Set();
+  const scenario = PACKING_SCENARIOS[packingScenarioIndex];
+  document.getElementById('packingDestination').textContent = scenario.city;
+  document.getElementById('packingScenario').textContent = scenario.detail;
+  document.getElementById('packingFeedback').textContent = '';
+  const container = document.getElementById('packingItems');
+  if(!container) return;
+  container.innerHTML = '';
+  PACKING_ITEMS.forEach(item=>{
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'packing-item';
+    button.setAttribute('aria-pressed', 'false');
+    button.innerHTML = `<span class="packing-item-icon">${item.icon}</span><span class="packing-item-copy">${item.name}</span><span class="packing-item-weight">${item.weight.toFixed(1)} kg</span>`;
+    button.addEventListener('click', ()=>{
+      if(packedItems.has(item.id)) packedItems.delete(item.id);
+      else packedItems.add(item.id);
+      button.classList.toggle('selected', packedItems.has(item.id));
+      button.setAttribute('aria-pressed', String(packedItems.has(item.id)));
+      updatePackingSummary();
+    });
+    container.appendChild(button);
+  });
+  updatePackingSummary();
+}
+
+function updatePackingSummary(){
+  const selected = PACKING_ITEMS.filter(item=>packedItems.has(item.id));
+  const weight = selected.reduce((sum,item)=>sum+item.weight,0);
+  document.getElementById('packingWeight').textContent = weight.toFixed(1);
+  const bar = document.getElementById('packingWeightBar');
+  bar.style.width = `${Math.min(100, weight / 20 * 100)}%`;
+  bar.style.background = weight>20 ? '#a95f57' : weight>17 ? '#c69245' : '#68866d';
+  document.getElementById('packingSummary').textContent = selected.length
+    ? `${selected.length} item${selected.length===1 ? '' : 's'} packed: ${selected.map(item=>item.name).join(', ')}.`
+    : 'Your suitcase is empty.';
+}
+
+const checkSuitcaseButton = document.getElementById('checkSuitcase');
+if(checkSuitcaseButton){
+  checkSuitcaseButton.addEventListener('click', ()=>{
+    const scenario = PACKING_SCENARIOS[packingScenarioIndex];
+    const selected = PACKING_ITEMS.filter(item=>packedItems.has(item.id));
+    const weight = selected.reduce((sum,item)=>sum+item.weight,0);
+    const missing = scenario.required.filter(id=>!packedItems.has(id));
+    const helpful = scenario.helpful.filter(id=>packedItems.has(id)).length;
+    const missingNames = missing.map(id=>PACKING_ITEMS.find(item=>item.id===id).name);
+    let score = Math.max(0, 70 - missing.length * 12) + helpful * 8;
+    if(weight<=20 && weight>=8) score += 6;
+    if(weight>20) score -= Math.ceil((weight-20)*5);
+    score = Math.max(0, Math.min(100, score));
+    let message = `Packing score: ${score}/100. `;
+    if(weight>20) message += `Your bag is ${(weight-20).toFixed(1)} kg over the limit. `;
+    if(missing.length) message += `Still needed: ${missingNames.join(', ')}. `;
+    if(!missing.length && weight<=20) message += 'You packed every essential and stayed under the limit! ';
+    message += `${helpful} of ${scenario.helpful.length} destination-smart extras packed.`;
+    document.getElementById('packingFeedback').textContent = message;
+  });
+}
+
+const newPackingTripButton = document.getElementById('newPackingTrip');
+if(newPackingTripButton) newPackingTripButton.addEventListener('click', ()=>startPackingGame(true));
+
+document.querySelectorAll('[data-game]').forEach(button=>{
+  button.addEventListener('click', ()=>{
+    const game = button.dataset.game;
+    document.querySelectorAll('[data-game]').forEach(item=>item.classList.toggle('active', item===button));
+    document.querySelectorAll('[data-game-panel]').forEach(panel=>panel.classList.toggle('active', panel.dataset.gamePanel===game));
+  });
+});
+
+startDestinationGame();
+startPackingGame();
+
 // Slideshow
 // Slideshow - populate from manifest if available, otherwise use defaults embedded earlier
 let slides = [];
@@ -393,9 +624,12 @@ function formatCityPlanDate(date, time){
 function renderCityUpcoming(){
   document.querySelectorAll('.city-upcoming-list[data-airport-code]').forEach(container=>{
     const airportCode = container.dataset.airportCode;
+    const cityName = AIRPORT_CITY_NAMES[airportCode] || '';
     const flights = loadFlights().filter(leg=>
       String(leg.fromAirportCode || '').toUpperCase()===airportCode ||
-      String(leg.toAirportCode || '').toUpperCase()===airportCode
+      String(leg.toAirportCode || '').toUpperCase()===airportCode ||
+      String(leg.from || '').toLowerCase()===cityName.toLowerCase() ||
+      String(leg.to || '').toLowerCase()===cityName.toLowerCase()
     );
     container.innerHTML = '';
     if(flights.length===0){
@@ -601,6 +835,7 @@ function routeDistanceKm(fromCoords, toCoords){
 
 function transportColor(type){
   if(type==='drive') return '#C56A32';
+  if(type==='bus') return '#B56A3B';
   if(type==='train') return '#4A6B8B';
   if(type==='boat') return '#2E8B57';
   return '#8B5E4A';
@@ -608,6 +843,7 @@ function transportColor(type){
 
 function transportEmoji(type){
   if(type==='drive') return '🚗';
+  if(type==='bus') return '🚌';
   if(type==='train') return '🚆';
   if(type==='boat') return '⛴️';
   return '✈️';
@@ -640,7 +876,7 @@ function resampleRoute(points, sampleCount=160){
 }
 
 async function travelRoutePoints(leg, segments=160, curveOffset=0){
-  if(leg.type!=='drive'){
+  if(leg.type!=='drive' && leg.type!=='bus'){
     const route = greatCirclePoints(leg.fromCoords, leg.toCoords, segments);
     return leg.type==='flight' ? curveRoutePoints(route, curveOffset) : route;
   }
@@ -819,8 +1055,14 @@ let playbackIndex = 0;
 let playbackRunId = 0;
 let animMarker = null;
 let animLine = null;
-const PLAYBACK_SPEED_KM_PER_SECOND = 1000;
 let playbackSpeedMultiplier = 1;
+
+function playbackKilometersPerSecond(type){
+  if(type==='drive' || type==='bus') return 30;
+  if(type==='train') return 120;
+  if(type==='boat') return 70;
+  return 1000;
+}
 
 function createTransportIcon(type){
   const emoji = transportEmoji(type);
@@ -830,7 +1072,7 @@ function createTransportIcon(type){
 function transportPlaybackLabel(leg){
   const type = leg.type || 'flight';
   const emoji = transportEmoji(type);
-  const typeLabel = type.charAt(0).toUpperCase() + type.slice(1);
+  const typeLabel = type==='bus' ? 'Day trip bus' : type.charAt(0).toUpperCase() + type.slice(1);
   let dateLabel = '';
   if(leg.date){
     try{
@@ -847,13 +1089,12 @@ function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
 
 function focusMapOnLeg(routePoints){
   return new Promise(resolve=>{
-    const currentBounds = map.getBounds();
     const start = routePoints[0];
     const end = routePoints[routePoints.length - 1];
-    if(start && end && currentBounds.contains(start) && currentBounds.contains(end)){
-      resolve();
-      return;
-    }
+    const distanceKm = start && end ? routeDistanceKm(start, end) : Infinity;
+    const isCloseTrip = distanceKm <= 200;
+    const isRegionalTrip = distanceKm > 200 && distanceKm <= 900;
+    const maximumZoom = isRegionalTrip ? 8 : 7;
 
     let settled = false;
     const finish = ()=>{
@@ -864,12 +1105,19 @@ function focusMapOnLeg(routePoints){
     };
 
     map.once('moveend', finish);
-    map.flyToBounds(routePoints, {
-      padding: [60, 60],
-      maxZoom: 7,
+    const animationOptions = {
       animate: true,
       duration: Math.max(0.1, 1.1 / playbackSpeedMultiplier)
-    });
+    };
+    if(isCloseTrip){
+      map.flyTo(L.latLngBounds(routePoints).getCenter(), 9, animationOptions);
+    }else{
+      map.flyToBounds(routePoints, {
+        padding: [60, 60],
+        maxZoom: maximumZoom,
+        ...animationOptions
+      });
+    }
 
     // Leaflet may skip moveend when the requested view is already active.
     setTimeout(finish, Math.max(200, 1400 / playbackSpeedMultiplier));
@@ -907,7 +1155,7 @@ async function animateFlightsSequentially(startIndex=0, runId=playbackRunId){
     const f = flights[idx];
     const routePoints = await travelRoutePoints(f, stepsPerLeg, flightCurveOffset(f, idx, flights));
     const routeKm = routePoints.slice(1).reduce((total, point, i)=>total + routeDistanceKm(routePoints[i], point), 0);
-    const duration = routeKm / PLAYBACK_SPEED_KM_PER_SECOND * 1000;
+    const duration = routeKm / playbackKilometersPerSecond(f.type) * 1000;
     document.getElementById('currentTransport').textContent = transportPlaybackLabel(f);
     await focusMapOnLeg(routePoints);
     if(!isAnimating || runId!==playbackRunId) break;
@@ -1697,6 +1945,36 @@ document.addEventListener('keydown', (e)=>{
 loadPostcardCovers().then(()=>{});
 renderPostcardsEditorList();
 renderPostcardsList();
+
+const copyMailingAddressButton = document.getElementById('copyMailingAddress');
+if(copyMailingAddressButton){
+  copyMailingAddressButton.addEventListener('click', async ()=>{
+    const address = [
+      'Lily Oswald',
+      'CIEE Barcelona',
+      'Carrer de la Diputació 279, Entresuelo 2',
+      '08007 Barcelona, Spain'
+    ].join('\n');
+    const status = document.getElementById('copyMailingStatus');
+    try{
+      if(navigator.clipboard && window.isSecureContext){
+        await navigator.clipboard.writeText(address);
+      }else{
+        const helper = document.createElement('textarea');
+        helper.value = address;
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand('copy');
+        helper.remove();
+      }
+      status.textContent = 'Address copied!';
+    }catch(error){
+      status.textContent = 'Select the address to copy it.';
+    }
+  });
+}
 
 // Load repository travel data, then open Home unless a public page was linked directly.
 Promise.allSettled([
